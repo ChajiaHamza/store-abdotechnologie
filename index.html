@@ -201,10 +201,8 @@
         <div><span style="font-size:12px;color:var(--muted);">المجموع: </span><strong class="pm-qty-sub" id="pmSubtotal">0 DH</strong></div>
       </div>
       <button class="btn-submit" id="pmAddCartBtn">اطلب الآن</button>
-      <div class="pm-secondary-actions">
-        <button class="send-wa-btn" id="pmOrderBtn" style="margin-top:0;flex:1;">واتساب</button>
-        <button type="button" class="share-product-btn" id="pmShareBtn">مشاركة المنتج</button>
-      </div>
+      <button type="button" class="share-product-btn" id="pmShareBtn" style="width:100%;margin-top:8px;">مشاركة المنتج</button>
+      <button class="send-wa-btn" id="pmOrderBtn">أو اطلب مباشرة عبر واتساب</button>
     </div>
   </div>
 
@@ -316,6 +314,17 @@
         products = (data || []).map(i => ({ ...i, id:String(i.id) }));
       } catch (err) { console.error(err); products = []; }
       initStoreUI();
+      openSharedProductFromUrl();
+    }
+
+    function openSharedProductFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get("product");
+        if (!targetId) return;
+        const found = products.find(item => String(item.id) === String(targetId));
+        if (found) openProductModal(found.id);
+      } catch {}
     }
 
     function initStoreUI() {
@@ -406,12 +415,19 @@
       openWhatsApp(`السلام عليكم، أريد طلب هذا المنتج:\n\n• *${p.name}*\n• الكمية: ${qty}\n• الثمن: ${Number(p.price) * qty} ${STORE_CONFIG.currency}`);
     }
 
-    async function shareProduct(p, qty) {
-      const text = `${p.name} — ${p.price} ${STORE_CONFIG.currency} (الكمية: ${qty})`;
+    function getProductShareUrl(p) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("product", String(p.id));
+      return url.toString();
+    }
+
+    async function shareProduct(p) {
+      const shareUrl = getProductShareUrl(p);
+      const shareText = `شوف هاد المنتج في ${STORE_CONFIG.storeName}: ${p.name}`;
       if (navigator.share) {
-        try { await navigator.share({ title: p.name, text }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+        try { await navigator.share({ title: p.name, text: shareText, url: shareUrl }); return; } catch (err) { if (err && err.name === "AbortError") return; }
       }
-      openWhatsApp(`السلام عليكم، شوف هاد المنتج:\n• *${p.name}*\n• الثمن: ${p.price} ${STORE_CONFIG.currency}`);
+      openWhatsApp(`السلام عليكم، شوف هاد المنتج في ${STORE_CONFIG.storeName}:\n*${p.name}*\n${shareUrl}`);
     }
 
     function getProductImages(p) {
@@ -482,7 +498,7 @@
         plusBtn.disabled = s.tracked && modalQty >= s.count;
       };
 
-      shareBtn.onclick = () => shareProduct(p, modalQty);
+      shareBtn.onclick = () => shareProduct(p);
 
       if (s.out) {
         qtyBox.style.display = "none";
