@@ -34,6 +34,14 @@
     .tab-btn-left { display:inline-flex; align-items:center; gap:8px; }
     .tab-btn.active { background:var(--gradient); border-color:transparent; color:#fff; box-shadow:0 4px 14px rgba(0,102,255,0.35); }
     .tab-badge { background:#ef4444; color:#fff; font-size:11px; padding:1px 8px; border-radius:999px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
+    .stat-box { background:#071022; border:1px solid var(--border); border-radius:14px; padding:10px; text-align:center; }
+    .stat-num { font-size:18px; font-weight:900; color:var(--cyan); line-height:1.2; }
+    .stat-lbl { font-size:11px; color:var(--muted); font-weight:700; margin-top:3px; }
+    .low-stock-box { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.35); border-radius:14px; padding:10px 12px; margin-bottom:12px; }
+    .low-stock-title { font-size:12.5px; font-weight:800; color:#fcd34d; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+    .low-stock-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .low-stock-chip { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:rgba(245,158,11,0.16); color:#fde68a; border:1px solid rgba(245,158,11,0.3); }
     .oos-banner { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:14px; padding:12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .oos-banner-title { font-size:13.5px; font-weight:800; color:#fca5a5; }
     .oos-banner-sub { font-size:11.5px; color:var(--muted); margin-top:2px; }
@@ -102,6 +110,7 @@
     .qs-btn { width:30px; height:26px; border-radius:7px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:#fff; font-weight:800; font-size:12px; cursor:pointer; }
     .prod-actions { display:flex; gap:5px; }
     .act-btn { padding:5px 9px; border-radius:8px; border:none; font-family:inherit; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .act-vis { background:rgba(255,255,255,0.08); color:#e2e8f0; }
     .act-edit { background:rgba(0,153,255,0.2); color:#7dd3fc; }
     .act-del { background:rgba(239,68,68,0.2); color:#fca5a5; }
     .order-card { border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px; background:#071022; }
@@ -122,6 +131,7 @@
     .c-link { padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; text-decoration:none; }
     .c-call { background:rgba(0,153,255,0.18); color:#7dd3fc; }
     .c-wa { background:rgba(37,211,102,0.18); color:#86efac; }
+    .c-copy { background:rgba(0,210,255,0.16); color:#67e8f9; border:none; font-family:inherit; cursor:pointer; }
     .order-btns { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
     .ob-btn { padding:7px 4px; border-radius:9px; border:1px solid var(--border); background:rgba(255,255,255,0.04); color:#fff; font-family:inherit; font-size:11.5px; font-weight:700; cursor:pointer; text-align:center; }
     .ob-prog { border-color:rgba(245,158,11,0.4); color:#fcd34d; }
@@ -184,13 +194,35 @@
       <div id="ordersSection">
         <div class="card">
           <h2><span>🛒 الطلبيات الواردة</span><span class="live-dot">● تحديث تلقائي</span></h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-num" id="statNewOrders">0</div>
+              <div class="stat-lbl">طلبيات جديدة</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" style="color:#86efac;" id="statReceivedTotal">0 DH</div>
+              <div class="stat-lbl">مبيعات مستلمة</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" style="color:#fcd34d;" id="statLowStock">0</div>
+              <div class="stat-lbl">ستوك قليل (≤3)</div>
+            </div>
+          </div>
+          <div id="lowStockAlertBox" class="low-stock-box hidden">
+            <div class="low-stock-title">
+              <span>⚡ تنبيه الستوك القليل (أقل من أو يساوي 3)</span>
+              <span id="lowStockAlertCount">0</span>
+            </div>
+            <div id="lowStockChips" class="low-stock-chips"></div>
+          </div>
           <div class="admin-filters">
             <input type="text" id="orderSearch" placeholder="🔍 قلب بالاسم، الهاتف، الرقم..." oninput="renderOrdersList()" />
             <select id="orderStatusFilter" onchange="renderOrdersList()">
               <option value="الكل">كل الحالات</option>
+              <option value="اليوم">طلبيات اليوم</option>
               <option value="جديد">جديد</option>
-              <option value="جاري التوصيل">جاري التوصيل</option>
-              <option value="تم التوصيل">تم التوصيل</option>
+              <option value="في الطريق">في الطريق</option>
+              <option value="تم الاستلام">تم الاستلام</option>
               <option value="ملغاة">ملغاة</option>
             </select>
           </div>
@@ -517,19 +549,72 @@
       renderOrdersList();
     }
 
+    function normalizeStatus(st) {
+      if (st === "جاري التوصيل" || st === "جارية") return "في الطريق";
+      if (st === "تم التوصيل" || st === "تم") return "تم الاستلام";
+      return st || "جديد";
+    }
+
     function getStatusClass(st) {
-      if (st === "جاري التوصيل") return "st-prog";
-      if (st === "تم التوصيل") return "st-done";
-      if (st === "ملغاة") return "st-cancel";
+      const norm = normalizeStatus(st);
+      if (norm === "في الطريق") return "st-prog";
+      if (norm === "تم الاستلام") return "st-done";
+      if (norm === "ملغاة") return "st-cancel";
       return "st-new";
     }
 
+    function isSameDayLocal(isoStr) {
+      if (!isoStr) return false;
+      const d = new Date(isoStr);
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear()
+        && d.getMonth() === now.getMonth()
+        && d.getDate() === now.getDate();
+    }
+
+    function updateOrderStats() {
+      const newCount = allOrders.filter(o => normalizeStatus(o.status) === "جديد").length;
+      const receivedSum = allOrders
+        .filter(o => normalizeStatus(o.status) === "تم الاستلام")
+        .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+      const statNew = document.getElementById("statNewOrders");
+      const statRec = document.getElementById("statReceivedTotal");
+      if (statNew) statNew.textContent = newCount;
+      if (statRec) statRec.textContent = `${receivedSum} DH`;
+    }
+
+    function updateLowStockAlert() {
+      const lowList = allProducts.filter(p => p.stock !== null && p.stock !== undefined && Number(p.stock) > 0 && Number(p.stock) <= 3);
+      const statLow = document.getElementById("statLowStock");
+      if (statLow) statLow.textContent = lowList.length;
+
+      const box = document.getElementById("lowStockAlertBox");
+      const chips = document.getElementById("lowStockChips");
+      const cnt = document.getElementById("lowStockAlertCount");
+      if (!box || !chips || !cnt) return;
+
+      if (!lowList.length) {
+        box.classList.add("hidden");
+        chips.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      cnt.textContent = `${lowList.length} منتج`;
+      chips.innerHTML = lowList.map(p =>
+        `<span class="low-stock-chip">${escapeHtml(p.name)} (${escapeHtml(p.stock)})</span>`
+      ).join("");
+    }
+
     function renderOrdersList() {
+      updateOrderStats();
       const list = document.getElementById("ordersList");
       const q = document.getElementById("orderSearch").value.trim().toLowerCase();
       const st = document.getElementById("orderStatusFilter").value;
       const filtered = allOrders.filter(o => {
-        const matchSt = st === "الكل" || o.status === st;
+        const normSt = normalizeStatus(o.status);
+        const matchSt = st === "الكل"
+          || (st === "اليوم" && isSameDayLocal(o.created_at))
+          || normSt === st;
         const matchQ = !q || (o.customer_name || "").toLowerCase().includes(q) || (o.customer_phone || "").includes(q) || (o.order_code || "").toLowerCase().includes(q);
         return matchSt && matchQ;
       });
@@ -541,12 +626,13 @@
         const waNum = toWaPhone(o.customer_phone);
         const waMsg = encodeURIComponent(`السلام عليكم ${o.customer_name}، بخصوص طلبيتك رقم ${o.order_code} من متجر Abdo Technologie`);
         const safeId = escapeHtml(String(o.id));
+        const displayStatus = normalizeStatus(o.status);
         return `
           <div class="order-card" data-order-id="${safeId}">
             <div class="order-head">
               <div><div class="order-code">${escapeHtml(o.order_code || "#" + o.id)}</div><div class="order-date">${escapeHtml(dt)}</div></div>
               <div style="text-align:left;">
-                <span class="st-badge ${getStatusClass(o.status)}">${escapeHtml(o.status)}</span>
+                <span class="st-badge ${getStatusClass(displayStatus)}">${escapeHtml(displayStatus)}</span>
                 ${o.stock_deducted ? `<div class="deduct-tag">📦 تم خصم المخزون</div>` : ""}
               </div>
             </div>
@@ -559,19 +645,57 @@
             <div class="order-contact">
               <a class="c-link c-call" href="tel:${escapeHtml(o.customer_phone)}">📞 اتصال</a>
               <a class="c-link c-wa" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener noreferrer">💬 واتساب الكليان</a>
+              <button type="button" class="c-link c-copy" data-action="copy">📋 نسخ</button>
             </div>
             <div class="order-items">
               ${items.map(it => `<div class="order-item-row"><span>${escapeHtml(it.name)} × ${escapeHtml(it.qty)}</span><strong>${escapeHtml(it.subtotal)} DH</strong></div>`).join("")}
               <div class="order-total-row"><span>المجموع الكلي</span><span>${escapeHtml(o.total)} DH</span></div>
             </div>
             <div class="order-btns">
-              <button class="ob-btn ob-prog" data-action="status" data-status="جاري التوصيل">⏳ جارية</button>
-              <button class="ob-btn ob-done" data-action="status" data-status="تم التوصيل">✅ تم</button>
+              <button class="ob-btn ob-prog" data-action="status" data-status="في الطريق">🚚 في الطريق</button>
+              <button class="ob-btn ob-done" data-action="status" data-status="تم الاستلام">✅ تم الاستلام</button>
               <button class="ob-btn ob-cancel" data-action="status" data-status="ملغاة">❌ إلغاء</button>
               <button class="ob-btn" style="color:#fca5a5;" data-action="delete">🗑️ مسح</button>
             </div>
           </div>`;
       }).join("");
+    }
+
+    function copyOrderInfo(orderId, btnEl) {
+      const o = allOrders.find(x => String(x.id) === String(orderId));
+      if (!o) return;
+      const items = Array.isArray(o.items) ? o.items : [];
+      const lines = [
+        `طلبية: ${o.order_code || "#" + o.id}`,
+        `الزبون: ${o.customer_name || ""}`,
+        `الهاتف: ${o.customer_phone || ""}`,
+        o.customer_city ? `العنوان: ${o.customer_city}` : "",
+        ...items.map(it => `- ${it.name} × ${it.qty} (${it.subtotal} DH)`),
+        `المجموع: ${o.total} DH`
+      ].filter(Boolean).join("\n");
+      const doneCopy = () => {
+        if (!btnEl) return;
+        const prev = btnEl.textContent;
+        btnEl.textContent = "✅ تم النسخ";
+        setTimeout(() => { btnEl.textContent = prev; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines).then(doneCopy).catch(() => fallbackCopyText(lines, doneCopy));
+      } else {
+        fallbackCopyText(lines, doneCopy);
+      }
+    }
+
+    function fallbackCopyText(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      if (cb) cb();
     }
 
     document.getElementById("ordersList").addEventListener("click", async e => {
@@ -585,6 +709,8 @@
         await setOrderStatus(id, btn.dataset.status);
       } else if (action === "delete") {
         await deleteOrder(id);
+      } else if (action === "copy") {
+        copyOrderInfo(id, btn);
       }
     });
 
@@ -747,6 +873,7 @@
       document.getElementById("prodCountTab").textContent = allProducts.length;
       document.getElementById("editCountTab").textContent = allProducts.length;
       document.getElementById("editHeaderCount").textContent = `${allProducts.length} منتج`;
+      updateLowStockAlert();
       renderOutOfStock();
       const sel = document.getElementById("adminCatFilter"), cur = sel.value;
       const cats = ["الكل", ...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -777,6 +904,7 @@
             <div class="prod-right">
               ${hasStock ? `<div class="quick-stock"><button class="qs-btn" data-action="stock" data-delta="-1">-1</button><button class="qs-btn" data-action="stock" data-delta="1">+1</button></div>` : ""}
               <div class="prod-actions">
+                <button class="act-btn act-vis" data-action="toggle-vis">${p.available !== false ? "إخفاء" : "إظهار"}</button>
                 <button class="act-btn act-edit" data-action="edit">تعديل</button>
                 <button class="act-btn act-del" data-action="delete">مسح</button>
               </div>
@@ -793,6 +921,7 @@
       if (!id) return;
       const action = btn.dataset.action;
       if (action === "stock") await changeStock(id, Number(btn.dataset.delta));
+      else if (action === "toggle-vis") await toggleProductVisibility(id);
       else if (action === "edit") editProduct(id);
       else if (action === "delete") await deleteProduct(id);
     });
@@ -822,6 +951,13 @@
       document.getElementById("pAvailable").checked = p.available !== false;
       renderGalleryPreviews();
       window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    async function toggleProductVisibility(id) {
+      const p = allProducts.find(i => i.id === id); if (!p) return;
+      const nextAvail = p.available === false ? true : false;
+      const { error } = await sb.from("products").update({ available: nextAvail }).eq("id", id);
+      if (error) alert("خطأ: " + error.message); else await fetchProducts();
     }
 
     async function deleteProduct(id) {
