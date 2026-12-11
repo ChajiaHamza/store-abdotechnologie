@@ -41,12 +41,12 @@
     .search-box svg { position:absolute; right:13px; top:50%; transform:translateY(-50%); color:var(--blue-electric); pointer-events:none; }
     .clear-search-btn { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:24px; height:24px; border:none; border-radius:50%; background:rgba(148,163,184,0.2); color:var(--text); font-size:14px; font-weight:800; display:none; align-items:center; justify-content:center; cursor:pointer; line-height:1; }
     .clear-search-btn.visible { display:flex; }
-    .pm-qty-box { display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(0,153,255,0.06); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
-    .pm-qty-stepper { display:flex; align-items:center; gap:8px; }
-    .pm-qty-sub { font-size:15px; font-weight:900; color:var(--blue-royal); }
+    .pm-qty-box { display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(0,153,255,0.06); border:1px solid var(--border); border-radius:11px; padding:7px 10px; margin-bottom:9px; }
+    .pm-qty-stepper { display:flex; align-items:center; gap:6px; }
+    .pm-qty-sub { font-size:14px; font-weight:900; color:var(--blue-royal); }
     body.dark-mode .pm-qty-sub { color:var(--blue-cyan); }
-    .pm-secondary-actions { display:flex; gap:8px; margin-top:8px; }
-    .share-product-btn { flex:1; padding:11px; border:1px solid var(--border); border-radius:12px; background:transparent; color:var(--text); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+    .pm-secondary-actions { display:flex; gap:7px; margin-top:7px; }
+    .share-product-btn { flex:1; padding:9px 10px; border:1px solid var(--border); border-radius:11px; background:transparent; color:var(--text); font-family:inherit; font-size:13px; font-weight:800; cursor:pointer; }
     .share-product-btn:hover { border-color:var(--blue-electric); }
     .categories { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:8px; scrollbar-width:none; }
     .categories::-webkit-scrollbar { display:none; }
@@ -59,9 +59,9 @@
     .card-img-wrap { position:relative; width:100%; aspect-ratio:1/1; border-radius:12px; overflow:hidden; background:#0a1530; cursor:pointer; }
     .grid.single-col .card-img-wrap { aspect-ratio:1/1; max-width:440px; width:100%; margin:0 auto; }
     .card-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
-    .pm-gallery-wrap { margin-bottom:12px; display:flex; flex-direction:column; align-items:center; }
-    .pm-main-img { width:100%; max-width:390px; aspect-ratio:1/1; border-radius:14px; object-fit:cover; object-position:center; background:var(--card); display:block; margin:0 auto; }
-    .pm-thumbs-row { width:100%; display:flex; justify-content:center; gap:8px; overflow-x:auto; padding-top:10px; scrollbar-width:none; }
+    .pm-gallery-wrap { margin-bottom:9px; display:flex; flex-direction:column; align-items:center; }
+    .pm-main-img { width:100%; max-width:250px; max-height:240px; aspect-ratio:1/1; border-radius:12px; object-fit:cover; object-position:center; background:var(--card); display:block; margin:0 auto; }
+    .pm-thumbs-row { width:100%; display:flex; justify-content:center; gap:6px; overflow-x:auto; padding-top:7px; scrollbar-width:none; }
     .pm-thumbs-row::-webkit-scrollbar { display:none; }
     .pm-thumb-btn { width:58px; height:58px; border-radius:10px; border:2px solid var(--border); padding:0; background:#050b18; overflow:hidden; cursor:pointer; flex-shrink:0; opacity:0.75; }
     .pm-thumb-btn.active { border-color:var(--blue-cyan); opacity:1; }
@@ -100,11 +100,11 @@
     .modal-backdrop { position:fixed; inset:0; background:rgba(5,11,24,0.72); backdrop-filter:blur(4px); z-index:100; display:none; align-items:flex-end; justify-content:center; }
     .modal-backdrop.open { display:flex; }
     @media (min-width:600px) { .modal-backdrop { align-items:center; padding:16px; } }
-    .modal { background:var(--card); color:var(--text); border:1px solid var(--border); width:100%; max-width:520px; border-radius:22px 22px 0 0; padding:18px; max-height:90vh; overflow-y:auto; }
-    @media (min-width:600px) { .modal { border-radius:22px; } }
-    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
-    .modal-close { width:32px; height:32px; border-radius:50%; border:none; background:rgba(148,163,184,0.2); color:var(--text); font-size:18px; cursor:pointer; }
-    .rich-desc { font-size:14px; color:var(--text); line-height:1.75; margin-bottom:16px; word-break:break-word; }
+    .modal { background:var(--card); color:var(--text); border:1px solid var(--border); width:100%; max-width:440px; border-radius:20px 20px 0 0; padding:13px 14px; max-height:86vh; overflow-y:auto; }
+    @media (min-width:600px) { .modal { border-radius:20px; padding:15px; } }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .modal-close { width:30px; height:30px; border-radius:50%; border:none; background:rgba(148,163,184,0.2); color:var(--text); font-size:18px; cursor:pointer; flex-shrink:0; }
+    .rich-desc { font-size:13px; color:var(--text); line-height:1.55; margin-bottom:10px; word-break:break-word; }
     .rich-desc ul, .rich-desc ol { padding-right:22px; margin:6px 0; }
     .rich-desc li { margin-bottom:4px; }
     .rich-desc a { color:var(--blue-electric); text-decoration:underline; }
@@ -190,7 +190,7 @@
         <div id="pmThumbsRow" class="pm-thumbs-row" style="display:none;"></div>
       </div>
       <div class="price-row" style="margin-bottom:6px;"><span class="price-now" id="pmPrice" style="font-size:20px;"></span><span class="price-old" id="pmOldPrice"></span></div>
-      <div id="pmStock" style="margin-bottom:12px;"></div>
+      <div id="pmStock" style="margin-bottom:8px;"></div>
       <div id="pmDesc" class="rich-desc"></div>
       <div class="pm-qty-box" id="pmQtyBox">
         <div class="pm-qty-stepper">
@@ -200,9 +200,11 @@
         </div>
         <div><span style="font-size:12px;color:var(--muted);">المجموع: </span><strong class="pm-qty-sub" id="pmSubtotal">0 DH</strong></div>
       </div>
-      <button class="btn-submit" id="pmAddCartBtn">اطلب الآن</button>
-      <button type="button" class="share-product-btn" id="pmShareBtn" style="width:100%;margin-top:8px;">مشاركة المنتج</button>
-      <button class="send-wa-btn" id="pmOrderBtn">أو اطلب مباشرة عبر واتساب</button>
+      <button class="btn-submit" id="pmAddCartBtn" style="padding:10px;font-size:14px;">اطلب الآن</button>
+      <div class="pm-secondary-actions">
+        <button type="button" class="share-product-btn" id="pmShareBtn">مشاركة المنتج</button>
+        <button class="send-wa-btn" id="pmOrderBtn" style="margin-top:0;flex:1;padding:10px;font-size:13.5px;">واتساب</button>
+      </div>
     </div>
   </div>
 
