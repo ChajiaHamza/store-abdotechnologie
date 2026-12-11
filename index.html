@@ -50,6 +50,14 @@
     .card-img-wrap { position:relative; width:100%; aspect-ratio:1/1; border-radius:12px; overflow:hidden; background:#0a1530; cursor:pointer; }
     .grid.single-col .card-img-wrap { aspect-ratio:16/10; }
     .card-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+    .grid.single-col .card-img-wrap img { object-fit:contain; background:#050b18; }
+    .pm-gallery-wrap { margin-bottom:12px; }
+    .pm-main-img { width:100%; border-radius:12px; max-height:300px; object-fit:contain; background:#050b18; display:block; }
+    .pm-thumbs-row { display:flex; gap:8px; overflow-x:auto; padding-top:8px; scrollbar-width:none; }
+    .pm-thumbs-row::-webkit-scrollbar { display:none; }
+    .pm-thumb-btn { width:58px; height:58px; border-radius:10px; border:2px solid var(--border); padding:0; background:#050b18; overflow:hidden; cursor:pointer; flex-shrink:0; opacity:0.75; }
+    .pm-thumb-btn.active { border-color:var(--blue-cyan); opacity:1; }
+    .pm-thumb-btn img { width:100%; height:100%; object-fit:cover; display:block; }
     .card.is-out .card-img-wrap img { opacity:0.45; filter:grayscale(40%); }
     .discount-badge { position:absolute; top:8px; right:8px; background:linear-gradient(135deg,#ff3b30,#d90429); color:#fff; font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px; }
     .soldout-badge { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(15,23,42,0.88); border:1px solid #ef4444; color:#fca5a5; font-size:12px; font-weight:800; padding:5px 12px; border-radius:999px; white-space:nowrap; }
@@ -168,7 +176,10 @@
   <div class="modal-backdrop" id="productModal">
     <div class="modal">
       <div class="modal-header"><h3 id="pmTitle" style="font-size:16px;">تفاصيل المنتج</h3><button class="modal-close" onclick="closeModal('productModal')">&times;</button></div>
-      <img id="pmImage" src="" alt="" style="width:100%;border-radius:12px;max-height:280px;object-fit:cover;margin-bottom:12px;background:#0a1530;">
+      <div class="pm-gallery-wrap">
+        <img id="pmImage" class="pm-main-img" src="" alt="">
+        <div id="pmThumbsRow" class="pm-thumbs-row" style="display:none;"></div>
+      </div>
       <div class="price-row" style="margin-bottom:6px;"><span class="price-now" id="pmPrice" style="font-size:20px;"></span><span class="price-old" id="pmOldPrice"></span></div>
       <div id="pmStock" style="margin-bottom:12px;"></div>
       <div id="pmDesc" class="rich-desc"></div>
@@ -202,7 +213,6 @@
     </div>
   </div>
 
-  <!-- نافذة تتبع الطلبية -->
   <div class="modal-backdrop" id="trackModal">
     <div class="modal">
       <div class="modal-header"><h3>📦 تتبع طلبك</h3><button class="modal-close" onclick="closeModal('trackModal')">&times;</button></div>
@@ -243,7 +253,7 @@
     function renderStockBadgeHtml(p) {
       const s = getStockInfo(p);
       if (s.out) return `<span class="stock-tag out">❌ غير متوفر حالياً</span>`;
-      if (s.tracked) return `<span class="stock-tag ${s.count <= 3 ? 'low' : 'ok'}">📦 باقي ${s.count} فالمخزون</span>`;
+      if (s.tracked) return `<span class="stock-tag ${s.count <= 3 ? 'low' : 'ok'}">📦 باقي ${escapeHtml(s.count)} فالمخزون</span>`;
       return `<span class="stock-tag ok">✅ متوفر</span>`;
     }
 
@@ -298,9 +308,16 @@
 
     function renderCategories() {
       const cats = ["الكل", ...new Set(products.map(p => p.category).filter(Boolean))];
-      document.getElementById("categoriesBar").innerHTML = cats.map(c => `<button class="cat-pill ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>`).join("");
+      document.getElementById("categoriesBar").innerHTML = cats.map(c => `<button class="cat-pill ${c === activeCategory ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
     }
-    function setCategory(c) { activeCategory = c; renderCategories(); renderProducts(); }
+
+    document.getElementById("categoriesBar").addEventListener("click", e => {
+      const btn = e.target.closest(".cat-pill");
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      renderCategories();
+      renderProducts();
+    });
 
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
@@ -308,28 +325,39 @@
       if (!filtered.length) { grid.innerHTML = `<div class="empty-state">لا توجد منتجات حالياً.</div>`; return; }
       grid.innerHTML = filtered.map(p => {
         const qty = cart[p.id] || 0, hasDisc = p.old_price && Number(p.old_price) > Number(p.price), s = getStockInfo(p), maxR = s.tracked && qty >= s.count;
+        const safeId = escapeHtml(p.id);
         return `
-          <div class="card ${s.out ? 'is-out' : ''}">
+          <div class="card ${s.out ? 'is-out' : ''}" data-prod-id="${safeId}">
             <div>
-              <div class="card-img-wrap" onclick="openProductModal('${p.id}')">
+              <div class="card-img-wrap" data-open-modal="1">
                 ${s.out ? `<span class="soldout-badge">نفذت الكمية</span>` : (hasDisc ? `<span class="discount-badge">عرض</span>` : "")}
                 <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
               </div>
-              <div class="card-body" onclick="openProductModal('${p.id}')">
+              <div class="card-body" data-open-modal="1">
                 <div class="card-title">${escapeHtml(p.name)}</div>
-                <div class="price-row"><span class="price-now">${p.price} ${escapeHtml(STORE_CONFIG.currency)}</span>${hasDisc ? `<span class="price-old">${p.old_price} ${escapeHtml(STORE_CONFIG.currency)}</span>` : ""}</div>
+                <div class="price-row"><span class="price-now">${escapeHtml(p.price)} ${escapeHtml(STORE_CONFIG.currency)}</span>${hasDisc ? `<span class="price-old">${escapeHtml(p.old_price)} ${escapeHtml(STORE_CONFIG.currency)}</span>` : ""}</div>
                 ${renderStockBadgeHtml(p)}
               </div>
             </div>
             <div class="card-actions">
               ${s.out ? `<div class="out-btn">غير متوفر حالياً</div>` : `
-                <button class="wa-direct-btn" onclick="orderSingleOnWhatsApp('${p.id}')" title="واتساب"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.438-.531.078-1.219.109-1.969-.125-.469-.156-1.063-.344-1.813-.672-3.172-1.375-5.234-4.578-5.391-4.781-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.031.547-.094.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg></button>
-                <div class="stepper"><button class="step-btn step-minus" onclick="updateQty('${p.id}',-1)">−</button><span class="step-qty">${qty}</span><button class="step-btn step-plus" onclick="updateQty('${p.id}',1)" ${maxR ? 'disabled' : ''}>+</button></div>
+                <button class="wa-direct-btn" data-wa-single="1" title="واتساب"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.438-.531.078-1.219.109-1.969-.125-.469-.156-1.063-.344-1.813-.672-3.172-1.375-5.234-4.578-5.391-4.781-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.031.547-.094.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg></button>
+                <div class="stepper"><button class="step-btn step-minus" data-delta="-1">−</button><span class="step-qty">${escapeHtml(qty)}</span><button class="step-btn step-plus" data-delta="1" ${maxR ? 'disabled' : ''}>+</button></div>
               `}
             </div>
           </div>`;
       }).join("");
     }
+
+    document.getElementById("productsGrid").addEventListener("click", e => {
+      const card = e.target.closest(".card");
+      const id = card?.dataset.prodId;
+      if (!id) return;
+      if (e.target.closest("[data-open-modal]")) return openProductModal(id);
+      if (e.target.closest("[data-wa-single]")) return orderSingleOnWhatsApp(id);
+      const stepBtn = e.target.closest(".step-btn");
+      if (stepBtn) return updateQty(id, Number(stepBtn.dataset.delta));
+    });
 
     function updateQty(id, d) {
       const p = products.find(i => i.id === id); if (!p) return;
@@ -348,18 +376,64 @@
       document.getElementById("cartBar").classList.toggle("visible", q > 0);
     }
 
-    function openWhatsApp(msg) { window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`, "_blank"); }
+    function openWhatsApp(msg) { window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); }
     function orderSingleOnWhatsApp(id) {
       const p = products.find(i => i.id === id); if (!p || getStockInfo(p).out) return;
       const qty = cart[id] || 1;
       openWhatsApp(`السلام عليكم، أريد طلب هذا المنتج:\n\n• *${p.name}*\n• الكمية: ${qty}\n• الثمن: ${Number(p.price) * qty} ${STORE_CONFIG.currency}`);
     }
 
+    function getProductImages(p) {
+      const urls = [];
+      const addUrl = u => {
+        if (typeof u === "string" && u.trim() && !urls.includes(u.trim())) urls.push(u.trim());
+      };
+      if (Array.isArray(p.images)) p.images.forEach(addUrl);
+      else if (typeof p.images === "string" && p.images.trim()) {
+        try {
+          const parsed = JSON.parse(p.images);
+          if (Array.isArray(parsed)) parsed.forEach(addUrl);
+          else p.images.split(",").forEach(addUrl);
+        } catch {
+          p.images.split(",").forEach(addUrl);
+        }
+      }
+      addUrl(p.image_url);
+      return urls.length ? urls : [FALLBACK_IMG];
+    }
+
     function openProductModal(id) {
       const p = products.find(i => i.id === id); if (!p) return;
       const s = getStockInfo(p);
+      const imgs = getProductImages(p);
       document.getElementById("pmTitle").textContent = p.name;
-      const imgEl = document.getElementById("pmImage"); imgEl.src = p.image_url || FALLBACK_IMG; imgEl.onerror = () => { imgEl.src = FALLBACK_IMG; };
+      const imgEl = document.getElementById("pmImage");
+      const thumbsRow = document.getElementById("pmThumbsRow");
+
+      const setMainModalImg = url => {
+        imgEl.src = url || FALLBACK_IMG;
+        imgEl.onerror = () => { imgEl.src = FALLBACK_IMG; };
+      };
+      setMainModalImg(imgs[0]);
+
+      if (imgs.length > 1) {
+        thumbsRow.style.display = "flex";
+        thumbsRow.innerHTML = imgs.map((u, idx) =>
+          `<button type="button" class="pm-thumb-btn ${idx === 0 ? 'active' : ''}" data-pm-idx="${idx}"><img src="${escapeHtml(u)}" alt="" onerror="this.src='${FALLBACK_IMG}'"></button>`
+        ).join("");
+        thumbsRow.onclick = e => {
+          const b = e.target.closest(".pm-thumb-btn");
+          if (!b) return;
+          const idx = Number(b.dataset.pmIdx);
+          if (Number.isNaN(idx) || !imgs[idx]) return;
+          setMainModalImg(imgs[idx]);
+          thumbsRow.querySelectorAll(".pm-thumb-btn").forEach((el, i) => el.classList.toggle("active", i === idx));
+        };
+      } else {
+        thumbsRow.style.display = "none";
+        thumbsRow.innerHTML = "";
+        thumbsRow.onclick = null;
+      }
       document.getElementById("pmPrice").textContent = `${p.price} ${STORE_CONFIG.currency}`;
       document.getElementById("pmOldPrice").textContent = (p.old_price && Number(p.old_price) > Number(p.price)) ? `${p.old_price} ${STORE_CONFIG.currency}` : "";
       document.getElementById("pmStock").innerHTML = renderStockBadgeHtml(p);
@@ -376,9 +450,9 @@
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(i => i.id === id); if (!p) continue;
         const sub = Number(p.price) * qty; total += sub;
-        html += `<div class="order-summary-item"><span>${escapeHtml(p.name)} × ${qty}</span><strong>${sub} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
+        html += `<div class="order-summary-item"><span>${escapeHtml(p.name)} × ${escapeHtml(qty)}</span><strong>${escapeHtml(sub)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
       }
-      html += `<div class="order-summary-item" style="margin-top:6px;font-size:15px;"><strong>المجموع الكلي</strong><strong>${total} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
+      html += `<div class="order-summary-item" style="margin-top:6px;font-size:15px;"><strong>المجموع الكلي</strong><strong>${escapeHtml(total)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
       document.getElementById("orderSummaryList").innerHTML = html;
       document.getElementById("checkoutFormStep").style.display = "block";
       document.getElementById("checkoutSuccessStep").style.display = "none";
@@ -388,8 +462,9 @@
     function saveOrderLocally(code, phone) {
       try {
         const list = JSON.parse(localStorage.getItem("abdo_my_orders") || "[]");
-        list.unshift({ code, phone });
-        localStorage.setItem("abdo_my_orders", JSON.stringify(list.slice(0, 5)));
+        const filtered = list.filter(item => item.code !== code);
+        filtered.unshift({ code, phone });
+        localStorage.setItem("abdo_my_orders", JSON.stringify(filtered.slice(0, 5)));
       } catch {}
     }
 
@@ -398,11 +473,21 @@
       document.getElementById("trackResultBox").innerHTML = "";
       try {
         const list = JSON.parse(localStorage.getItem("abdo_my_orders") || "[]");
-        chipsEl.innerHTML = list.map(o => `<button type="button" class="saved-chip" onclick="fillAndTrack('${escapeHtml(o.code)}','${escapeHtml(o.phone)}')">${escapeHtml(o.code)}</button>`).join("");
+        chipsEl.innerHTML = list.map((o, idx) => `<button type="button" class="saved-chip" data-chip-idx="${idx}">${escapeHtml(o.code)}</button>`).join("");
         if (list.length) { document.getElementById("trackCode").value = list[0].code; document.getElementById("trackPhone").value = list[0].phone; }
       } catch { chipsEl.innerHTML = ""; }
       document.getElementById("trackModal").classList.add("open");
     }
+
+    document.getElementById("savedOrderChips").addEventListener("click", e => {
+      const chip = e.target.closest(".saved-chip");
+      if (!chip) return;
+      try {
+        const list = JSON.parse(localStorage.getItem("abdo_my_orders") || "[]");
+        const item = list[Number(chip.dataset.chipIdx)];
+        if (item) fillAndTrack(item.code, item.phone);
+      } catch {}
+    });
 
     function fillAndTrack(code, phone) {
       document.getElementById("trackCode").value = code;
@@ -441,8 +526,8 @@
             <div style="font-size:13px;margin-top:4px;">👤 ${escapeHtml(o.customer_name)} ${o.customer_city ? `• ${escapeHtml(o.customer_city)}` : ""}</div>
             ${stepsHtml}
             <div class="order-summary-list" style="margin-bottom:0;">
-              ${items.map(i => `<div class="order-summary-item"><span>${escapeHtml(i.name)} × ${i.qty}</span><strong>${i.subtotal} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`).join("")}
-              <div class="order-summary-item" style="margin-top:4px;"><strong>المجموع</strong><strong>${o.total} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>
+              ${items.map(i => `<div class="order-summary-item"><span>${escapeHtml(i.name)} × ${escapeHtml(i.qty)}</span><strong>${escapeHtml(i.subtotal)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`).join("")}
+              <div class="order-summary-item" style="margin-top:4px;"><strong>المجموع</strong><strong>${escapeHtml(o.total)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>
             </div>
           </div>`;
       } catch (err) {
@@ -471,6 +556,10 @@
       let total = 0, itemsArr = [], itemsText = "";
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(i => i.id === id); if (!p) continue;
+        const s = getStockInfo(p);
+        if (s.out || (s.tracked && qty > s.count)) {
+          return alert(`الكمية المطلوبة من "${p.name}" غير متوفرة حالياً.`);
+        }
         const sub = Number(p.price) * qty; total += sub;
         itemsArr.push({ id:p.id, name:p.name, qty, price:Number(p.price), subtotal:sub });
         itemsText += `• ${p.name} (الكمية: ${qty}) = ${sub} ${STORE_CONFIG.currency}\n`;
