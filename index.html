@@ -88,7 +88,7 @@
     .cart-info { display: flex; flex-direction: column; }
     .cart-count { font-size: 12px; color: #93c5fd; }
     .cart-total { font-size: 17px; font-weight: 900; color: #fff; }
-    .checkout-btn { background: var(--whatsapp); color: #fff; border: none; border-radius: 12px; padding: 10px 16px; font-family: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .checkout-btn { background: var(--brand-gradient); color: #fff; border: none; border-radius: 12px; padding: 10px 18px; font-family: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 11, 24, 0.72); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
@@ -107,8 +107,15 @@
     .order-summary-list { background: rgba(0, 153, 255, 0.06); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
     .order-summary-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--border); }
     .order-summary-item:last-child { border-bottom: none; }
-    .send-wa-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: var(--whatsapp); color: #fff; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-submit { width: 100%; padding: 12px; border: none; border-radius: 12px; background: var(--brand-gradient); color: #fff; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .send-wa-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: var(--whatsapp); color: #fff; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; }
     .send-wa-btn:disabled { background: #64748b; cursor: not-allowed; opacity: 0.7; }
+    .success-box { text-align: center; padding: 20px 8px 10px; }
+    .success-icon { width: 64px; height: 64px; border-radius: 50%; background: rgba(34, 197, 94, 0.14); color: #22c55e; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .success-title { font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+    .success-sub { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+    .order-code-badge { display: inline-block; font-weight: 900; color: var(--text); direction: ltr; margin-top: 4px; font-size: 15px; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); grid-column: 1 / -1; }
     .footer { text-align: center; font-size: 12px; color: var(--muted); padding: 24px 14px 10px; border-top: 1px solid var(--border); margin-top: 24px; }
     .footer strong { color: var(--blue-electric); }
@@ -156,7 +163,7 @@
 
   <div class="cart-bar" id="cartBar">
     <div class="cart-info"><span class="cart-count" id="cartCountText">0 منتجات</span><span class="cart-total" id="cartTotalText">0 DH</span></div>
-    <button class="checkout-btn" id="openCheckoutBtn"><span>إتمام الطلب</span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2z"/></svg></button>
+    <button class="checkout-btn" id="openCheckoutBtn"><span>إتمام الطلب</span></button>
   </div>
 
   <div class="modal-backdrop" id="productModal">
@@ -166,24 +173,45 @@
       <div class="price-row" style="margin-bottom:6px;"><span class="price-now" id="pmPrice" style="font-size:20px;"></span><span class="price-old" id="pmOldPrice"></span></div>
       <div id="pmStock" style="margin-bottom:12px;"></div>
       <div id="pmDesc" class="rich-desc"></div>
-      <button class="send-wa-btn" id="pmOrderBtn">اطلب هذا المنتج الآن عبر واتساب</button>
+      <button class="btn-submit" id="pmAddCartBtn">أضف إلى السلة وأرسل الطلب</button>
+      <button class="send-wa-btn" id="pmOrderBtn">أو اطلب مباشرة عبر واتساب</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
-      <div class="modal-header"><h3>ملخص الطلب</h3><button class="modal-close" onclick="closeModal('checkoutModal')">&times;</button></div>
-      <div class="order-summary-list" id="orderSummaryList"></div>
-      <div class="form-group"><label>الاسم الكامل</label><input type="text" id="custName" placeholder="مثال: Abdo Tech" /></div>
-      <div class="form-group"><label>المدينة / العنوان (اختياري)</label><input type="text" id="custCity" placeholder="مثال: المغرب - بني ملال" /></div>
-      <div class="form-group"><label>ملاحظة إضافية (اختياري)</label><textarea id="custNote" rows="2" placeholder="أي تفاصيل إضافية..."></textarea></div>
-      <button class="send-wa-btn" id="confirmWaBtn">إرسال الطلبية عبر واتساب</button>
+      <div id="checkoutFormStep">
+        <div class="modal-header"><h3>الطلبية</h3><button class="modal-close" onclick="closeModal('checkoutModal')">&times;</button></div>
+        <div class="order-summary-list" id="orderSummaryList"></div>
+        <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="custName" placeholder="أدخل اسمك الكامل" /></div>
+        <div class="form-group"><label>رقم الهاتف (واتساب) *</label><input type="tel" id="custPhone" placeholder="مثال: 0612345678" style="direction:ltr; text-align:right;" /></div>
+        <div class="form-group"><label>المدينة / العنوان (اختياري)</label><input type="text" id="custCity" placeholder="مثال: المغرب - بني ملال" /></div>
+        <div class="form-group"><label>ملاحظة إضافية (اختياري)</label><textarea id="custNote" rows="2" placeholder="أي تفاصيل إضافية..."></textarea></div>
+        <button class="btn-submit" id="submitOrderBtn">تأكيد وإرسال الطلب</button>
+      </div>
+
+      <div id="checkoutSuccessStep" style="display:none;">
+        <div class="modal-header"><h3>الطلبية</h3><button class="modal-close" onclick="closeModal('checkoutModal')">&times;</button></div>
+        <div class="success-box">
+          <div class="success-icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="success-title">تم إرسال طلبك</div>
+          <div class="success-sub">
+            وصل طلبك إلى المتجر. رقم الطلب:<br>
+            <span class="order-code-badge" id="confirmedOrderCode">ABDO-2026-000001</span>
+          </div>
+          <button class="btn-submit" onclick="closeModal('checkoutModal')">متابعة التصفح</button>
+          <button class="send-wa-btn" id="sendCopyWaBtn">إرسال نسخة عبر واتساب (اختياري)</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
+    const SUPABASE_URL = "https://dwtiwjzzotcvztzawzhm.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_qe5EtEKODt-jVwCEoN4R0A_Lzn95306";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const STORE_CONFIG = {
       storeName: "Abdo Technologie",
@@ -194,14 +222,7 @@
       logoUrl: "https://i.ibb.co/5XRBk5RG/IMG-20261210-WA0049.jpg"
     };
 
-    const DEMO_PRODUCTS = [
-      { id: "1", name: "روتر ZTE H288A أسود", price: 130, old_price: 160, stock: 7, category: "روتورات الويفي", description: "<b>مميزات المنتج:</b><ul><li>تغطية واسعة وسرعة عالية</li><li><u>سهل التركيب</u> ومناسب للمنازل</li><li><font color='#0099ff'>ضمان الجودة والتوصيل متوفر</font></li></ul>", image_url: "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?auto=format&fit=crop&w=600&q=80" },
-      { id: "2", name: "مقوي إشارة Xiaomi A4 Répéteur", price: 180, old_price: 200, stock: 2, category: "روتورات الويفي", description: "أداء عالي وتغطية أوسع لإشارة الواي فاي في جميع الغرف.", image_url: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=600&q=80" },
-      { id: "3", name: "نقطة وصول ZTE F6600 Wi-Fi 6", price: 170, old_price: null, stock: 0, category: "روتورات الويفي", description: "سرعة فائقة بتقنية <b>Wi-Fi 6</b> وأداء ممتاز.", image_url: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80" },
-      { id: "4", name: "كاميرا مراقبة ذكية HD", price: 250, old_price: 300, stock: 5, category: "كاميرات المراقبة", description: "رؤية ليلية واضحة ومراقبة عبر الهاتف.", image_url: "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=600&q=80" }
-    ];
-
-    let products = [], cart = {}, activeCategory = "الكل", searchQuery = "";
+    let products = [], cart = {}, activeCategory = "الكل", searchQuery = "", lastOrderWaMsg = "";
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#0a1530"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#60a5fa" font-family="sans-serif" font-size="20">Abdo Technologie</text></svg>`);
 
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
@@ -251,13 +272,11 @@
     }
 
     async function loadProducts() {
-      if (!SUPABASE_URL.trim() || !SUPABASE_ANON_KEY.trim()) { products = DEMO_PRODUCTS; initStoreUI(); return; }
       try {
-        const sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
         const { data, error } = await sb.from("products").select("*").eq("available", true).order("created_at", { ascending: false });
         if (error) throw error;
         products = (data || []).map(item => ({ ...item, id: String(item.id) }));
-      } catch (err) { console.error(err); products = DEMO_PRODUCTS; }
+      } catch (err) { console.error(err); products = []; }
       initStoreUI();
     }
 
@@ -355,21 +374,20 @@
       document.getElementById("pmStock").innerHTML = renderStockBadgeHtml(p);
       const safe = sanitizeRichHtml(p.description || "");
       document.getElementById("pmDesc").innerHTML = safe.trim() ? safe : "<p>منتج عالي الجودة متوفر للطلب الآن.</p>";
-      const btn = document.getElementById("pmOrderBtn");
-      if (s.out) { btn.disabled = true; btn.textContent = "غير متوفر حالياً"; btn.onclick = null; }
-      else { btn.disabled = false; btn.textContent = "اطلب هذا المنتج الآن عبر واتساب"; btn.onclick = () => orderSingleOnWhatsApp(id); }
+      const addBtn = document.getElementById("pmAddCartBtn");
+      const waBtn = document.getElementById("pmOrderBtn");
+      if (s.out) {
+        addBtn.disabled = true; addBtn.textContent = "غير متوفر حالياً"; addBtn.onclick = null;
+        waBtn.disabled = true; waBtn.onclick = null;
+      } else {
+        addBtn.disabled = false; addBtn.textContent = "أضف إلى السلة وأرسل الطلب";
+        addBtn.onclick = () => { if (!cart[id]) updateQty(id, 1); closeModal("productModal"); openCheckout(); };
+        waBtn.disabled = false; waBtn.onclick = () => orderSingleOnWhatsApp(id);
+      }
       document.getElementById("productModal").classList.add("open");
     }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    const themeBtn = document.getElementById("themeToggleBtn");
-    themeBtn.addEventListener("click", () => { document.body.classList.toggle("dark-mode"); themeBtn.textContent = document.body.classList.contains("dark-mode") ? "☀️" : "🌙"; });
-    document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderProducts(); });
-    document.getElementById("singleViewBtn").addEventListener("click", () => { document.getElementById("productsGrid").classList.add("single-col"); document.getElementById("singleViewBtn").classList.add("active"); document.getElementById("gridViewBtn").classList.remove("active"); });
-    document.getElementById("gridViewBtn").addEventListener("click", () => { document.getElementById("productsGrid").classList.remove("single-col"); document.getElementById("gridViewBtn").classList.add("active"); document.getElementById("singleViewBtn").classList.remove("active"); });
-    document.getElementById("contactWaBtn").addEventListener("click", () => openWhatsApp("السلام عليكم، أريد الاستفسار عن منتجاتكم وخدماتكم"));
-
-    document.getElementById("openCheckoutBtn").addEventListener("click", () => {
+    function openCheckout() {
       let total = 0, html = "";
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(i => i.id === id); if (!p) continue;
@@ -378,26 +396,65 @@
       }
       html += `<div class="order-summary-item" style="margin-top:6px;font-size:15px;"><strong>المجموع الكلي</strong><strong>${total} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
       document.getElementById("orderSummaryList").innerHTML = html;
+      document.getElementById("checkoutFormStep").style.display = "block";
+      document.getElementById("checkoutSuccessStep").style.display = "none";
       document.getElementById("checkoutModal").classList.add("open");
-    });
+    }
 
-    document.getElementById("confirmWaBtn").addEventListener("click", () => {
-      let total = 0, itemsText = "";
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    const themeBtn = document.getElementById("themeToggleBtn");
+    themeBtn.addEventListener("click", () => { document.body.classList.toggle("dark-mode"); themeBtn.textContent = document.body.classList.contains("dark-mode") ? "☀️" : "🌙"; });
+    document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderProducts(); });
+    document.getElementById("singleViewBtn").addEventListener("click", () => { document.getElementById("productsGrid").classList.add("single-col"); document.getElementById("singleViewBtn").classList.add("active"); document.getElementById("gridViewBtn").classList.remove("active"); });
+    document.getElementById("gridViewBtn").addEventListener("click", () => { document.getElementById("productsGrid").classList.remove("single-col"); document.getElementById("gridViewBtn").classList.add("active"); document.getElementById("singleViewBtn").classList.remove("active"); });
+    document.getElementById("contactWaBtn").addEventListener("click", () => openWhatsApp("السلام عليكم، أريد الاستفسار عن منتجاتكم وخدماتكم"));
+    document.getElementById("openCheckoutBtn").addEventListener("click", openCheckout);
+
+    document.getElementById("submitOrderBtn").addEventListener("click", async () => {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const city = document.getElementById("custCity").value.trim();
+      const note = document.getElementById("custNote").value.trim();
+
+      if (!name) return alert("عافاك أدخل الاسم الكامل");
+      if (!phone || phone.replace(/\D/g, "").length < 8) return alert("عافاك أدخل رقم هاتف صحيح");
+
+      let total = 0, itemsArr = [], itemsText = "";
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(i => i.id === id); if (!p) continue;
         const sub = Number(p.price) * qty; total += sub;
+        itemsArr.push({ id: p.id, name: p.name, qty, price: Number(p.price), subtotal: sub });
         itemsText += `• ${p.name} (الكمية: ${qty}) = ${sub} ${STORE_CONFIG.currency}\n`;
       }
-      const name = document.getElementById("custName").value.trim();
-      const city = document.getElementById("custCity").value.trim();
-      const note = document.getElementById("custNote").value.trim();
-      const sender = name || "زبون عبر المتجر";
-      let msg = `السلام عليكم، طلبية جديدة من *${sender}*:\n\n${itemsText}\n*المجموع: ${total} ${STORE_CONFIG.currency}*`;
-      if (name || city || note) msg += `\n`;
-      if (name) msg += `\nالاسم: ${name}`;
-      if (city) msg += `\nالعنوان/المدينة: ${city}`;
-      if (note) msg += `\nملاحظة: ${note}`;
-      openWhatsApp(msg);
+      if (!itemsArr.length) return;
+
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true; btn.textContent = "جاري إرسال الطلب...";
+
+      try {
+        const { data: orderCode, error } = await sb.rpc("submit_order", {
+          p_name: name, p_phone: phone, p_city: city, p_note: note, p_items: itemsArr, p_total: total
+        });
+        if (error) throw error;
+
+        document.getElementById("confirmedOrderCode").textContent = orderCode;
+        lastOrderWaMsg = `السلام عليكم، طلبية جديدة من *${name}* (${orderCode}):\n\n${itemsText}\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nالاسم: ${name}\nالهاتف: ${phone}${city ? `\nالعنوان/المدينة: ${city}` : ""}${note ? `\nملاحظة: ${note}` : ""}`;
+
+        cart = {};
+        renderProducts(); updateCartUI();
+        document.getElementById("checkoutFormStep").style.display = "none";
+        document.getElementById("checkoutSuccessStep").style.display = "block";
+      } catch (err) {
+        console.error(err);
+        alert("وقع خطأ أثناء إرسال الطلب، حاول مرة أخرى أو تواصل عبر واتساب.");
+      } finally {
+        btn.disabled = false; btn.textContent = "تأكيد وإرسال الطلب";
+      }
+    });
+
+    document.getElementById("sendCopyWaBtn").addEventListener("click", () => {
+      if (lastOrderWaMsg) openWhatsApp(lastOrderWaMsg);
     });
 
     document.querySelectorAll(".modal-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
