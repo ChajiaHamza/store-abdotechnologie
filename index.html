@@ -185,7 +185,8 @@
         <div class="order-summary-list" id="orderSummaryList"></div>
         <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="custName" placeholder="أدخل اسمك الكامل" /></div>
         <div class="form-group"><label>رقم الهاتف (واتساب) *</label><input type="tel" id="custPhone" placeholder="مثال: 0612345678" style="direction:ltr; text-align:right;" /></div>
-        <div class="form-group"><label>المدينة / العنوان (اختياري)</label><input type="text" id="custCity" placeholder="مثال: المغرب - بني ملال" /></div>
+        <div class="form-group"><label>المدينة</label><input type="text" id="custCity" placeholder="مثال: بني ملال" /></div>
+        <div class="form-group"><label>العنوان (الحي / المنطقة)</label><input type="text" id="custAddress" placeholder="مثال: حي المسيرة، قرب..." /></div>
         <div class="form-group"><label>ملاحظة إضافية (اختياري)</label><textarea id="custNote" rows="2" placeholder="أي تفاصيل إضافية..."></textarea></div>
         <button class="btn-submit" id="submitOrderBtn">تأكيد وإرسال الطلب</button>
       </div>
@@ -415,6 +416,7 @@
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const city = document.getElementById("custCity").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
       const note = document.getElementById("custNote").value.trim();
 
       if (!name) return alert("عافاك أدخل الاسم الكامل");
@@ -429,17 +431,18 @@
       }
       if (!itemsArr.length) return;
 
+      const locationText = [city ? `المدينة: ${city}` : "", address ? `العنوان/الحي: ${address}` : ""].filter(Boolean).join(" | ");
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true; btn.textContent = "جاري إرسال الطلب...";
 
       try {
         const { data: orderCode, error } = await sb.rpc("submit_order", {
-          p_name: name, p_phone: phone, p_city: city, p_note: note, p_items: itemsArr, p_total: total
+          p_name: name, p_phone: phone, p_city: locationText, p_note: note, p_items: itemsArr, p_total: total
         });
         if (error) throw error;
 
         document.getElementById("confirmedOrderCode").textContent = orderCode;
-        lastOrderWaMsg = `السلام عليكم، طلبية جديدة من *${name}* (${orderCode}):\n\n${itemsText}\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nالاسم: ${name}\nالهاتف: ${phone}${city ? `\nالعنوان/المدينة: ${city}` : ""}${note ? `\nملاحظة: ${note}` : ""}`;
+        lastOrderWaMsg = `السلام عليكم، طلبية جديدة من *${name}* (${orderCode}):\n\n${itemsText}\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nالاسم: ${name}\nالهاتف: ${phone}${city ? `\nالمدينة: ${city}` : ""}${address ? `\nالعنوان/الحي: ${address}` : ""}${note ? `\nملاحظة: ${note}` : ""}`;
 
         cart = {};
         renderProducts(); updateCartUI();
