@@ -37,18 +37,16 @@
     .view-btn { width:36px; height:32px; border:none; border-radius:999px; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--muted); }
     .view-btn.active { background:var(--brand-gradient); color:#fff; box-shadow:0 2px 8px rgba(0,102,255,0.35); }
     .search-box { flex:1; position:relative; display:flex; align-items:center; }
-    .search-box input { width:100%; height:42px; border-radius:999px; border:1.5px solid var(--border); background:var(--input-bg); color:var(--text); padding:0 38px 0 74px; font-family:inherit; font-size:13px; outline:none; }
+    .search-box input { width:100%; height:42px; border-radius:999px; border:1.5px solid var(--border); background:var(--input-bg); color:var(--text); padding:0 38px 0 60px; font-family:inherit; font-size:13px; outline:none; }
     .search-box > svg { position:absolute; right:13px; top:50%; transform:translateY(-50%); color:var(--blue-electric); pointer-events:none; }
-    .clear-search-btn { position:absolute; left:46px; top:50%; transform:translateY(-50%); width:20px; height:20px; border:none; border-radius:50%; background:rgba(148,163,184,0.25); color:var(--text); font-size:13px; font-weight:800; display:none; align-items:center; justify-content:center; cursor:pointer; line-height:1; z-index:2; }
+    .clear-search-btn { position:absolute; left:36px; top:50%; transform:translateY(-50%); width:20px; height:20px; border:none; border-radius:50%; background:rgba(148,163,184,0.25); color:var(--text); font-size:13px; font-weight:800; display:none; align-items:center; justify-content:center; cursor:pointer; line-height:1; z-index:2; }
     .clear-search-btn.visible { display:flex; }
-    .toolbar-cart-btn { position:absolute; left:5px; top:50%; transform:translateY(-50%); width:38px; height:32px; padding:0; border-radius:999px; border:none; background:transparent; color:var(--blue-royal); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; transition:background-color 0.2s; }
-    body.dark-mode .toolbar-cart-btn { color:var(--blue-cyan); }
-    .toolbar-cart-btn:active { background:rgba(0,153,255,0.18); }
-    .toolbar-cart-btn.has-items { background:rgba(0,153,255,0.12); }
-    .toolbar-cart-icon { position:relative; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; }
-    .toolbar-cart-icon svg { position:static; display:block; transform:none; pointer-events:none; }
-    .toolbar-cart-badge { position:absolute; top:-7px; right:-9px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:var(--brand-gradient); color:#fff; font-size:10px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; line-height:1; border:1.5px solid var(--input-bg); pointer-events:none; }
-    .toolbar-cart-badge.is-empty { display:none; }
+    .toolbar-cart-btn { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:26px; height:26px; padding:0; border:none; background:transparent; color:var(--blue-electric); font-family:inherit; font-size:13px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; box-shadow:none; }
+    body.dark-mode .toolbar-cart-btn { color:var(--blue-cyan); background:transparent; }
+    .toolbar-cart-btn.has-items { background:transparent; }
+    .toolbar-cart-icon { position:relative; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; }
+    .toolbar-cart-badge { display:none; position:absolute; top:-6px; right:-7px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#e51c23; color:#fff; border:1.5px solid var(--input-bg); font-size:9.5px; font-weight:900; align-items:center; justify-content:center; line-height:1; }
+    .toolbar-cart-btn.has-items .toolbar-cart-badge { display:inline-flex; }
     .cart-item-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px dashed var(--border); }
     .cart-item-row:last-child { border-bottom:none; }
     .cart-item-meta { flex:1; min-width:0; }
@@ -77,7 +75,7 @@
     .grid.single-col .card-img-wrap { aspect-ratio:1/1; max-width:440px; width:100%; margin:0 auto; }
     .card-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
     .pm-gallery-wrap { margin-bottom:9px; display:flex; flex-direction:column; align-items:center; width:100%; }
-    .pm-main-img { display:block; width:100%; height:auto; max-width:1000px; aspect-ratio:1000/1000; border-radius:14px; border:1.5px solid var(--border); object-fit:contain; object-position:center; background:#0a1530; margin:0 auto; box-shadow:0 6px 18px rgba(5,11,24,0.16); }
+    .pm-main-img { width:100%; max-width:260px; max-height:260px; aspect-ratio:1 / 1; border-radius:14px; border:1.5px solid var(--border); object-fit:cover; object-position:center; background:#0a1530; display:block; margin:0 auto; box-shadow:0 6px 18px rgba(5,11,24,0.16); }
     .pm-thumbs-row { width:100%; display:flex; justify-content:center; gap:6px; overflow-x:auto; padding-top:7px; scrollbar-width:none; }
     .pm-thumbs-row::-webkit-scrollbar { display:none; }
     .pm-thumb-btn { width:58px; height:58px; border-radius:10px; border:2px solid var(--border); padding:0; background:#050b18; overflow:hidden; cursor:pointer; flex-shrink:0; opacity:0.75; }
@@ -122,6 +120,20 @@
     .modal-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
     .modal-close { width:30px; height:30px; border-radius:50%; border:none; background:rgba(148,163,184,0.2); color:var(--text); font-size:18px; cursor:pointer; flex-shrink:0; }
     .rich-desc { font-size:13px; color:var(--text); line-height:1.55; margin-bottom:10px; word-break:break-word; }
+
+    #productModal .modal { display:flex; flex-direction:column; overflow:hidden; padding:0; }
+    #productModal .modal-header { padding:13px 14px 10px; margin-bottom:0; border-bottom:1px solid var(--border); flex-shrink:0; }
+    @media (min-width:600px) { #productModal .modal-header { padding:14px 16px 10px; } }
+    .pm-scroll-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:12px 14px 14px; }
+    @media (min-width:600px) { .pm-scroll-body { padding:14px 16px 16px; } }
+    .pm-sticky-footer { position:relative; z-index:4; flex-shrink:0; background:var(--card); border-top:1px solid var(--border); box-shadow:0 -8px 22px rgba(5,11,24,0.18); padding:9px 14px 12px; }
+    body.dark-mode .pm-sticky-footer { box-shadow:0 -10px 24px rgba(0,0,0,0.5); }
+    @media (min-width:600px) { .pm-sticky-footer { padding:10px 16px 14px; } }
+    .pm-sticky-footer .pm-qty-box { margin-bottom:7px; padding:6px 10px; }
+    .pm-sticky-footer .btn-submit { padding:9px 12px; font-size:14px; }
+    .pm-sticky-footer .pm-secondary-actions { margin-top:6px; }
+    .pm-sticky-footer .share-product-btn { padding:8px 10px; font-size:12.5px; }
+
     .rich-desc ul, .rich-desc ol { padding-right:22px; margin:6px 0; }
     .rich-desc li { margin-bottom:4px; }
     .rich-desc a { color:var(--blue-electric); text-decoration:underline; }
@@ -153,6 +165,8 @@
     .empty-state { text-align:center; padding:40px 20px; color:var(--muted); grid-column:1/-1; }
     .footer { text-align:center; font-size:12px; color:var(--muted); padding:24px 14px 10px; border-top:1px solid var(--border); margin-top:24px; }
     .footer strong { color:var(--blue-electric); }
+    .footer-brand-link { color:var(--blue-electric); font-weight:800; text-decoration:none; cursor:pointer; }
+    .footer-brand-link:hover { text-decoration:underline; }
   </style>
 </head>
 <body>
@@ -188,7 +202,8 @@
         <input type="text" id="searchInput" placeholder="ابحث عن روتر، كاميرا، مقوي..." />
         <button type="button" class="clear-search-btn" id="clearSearchBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
         <button type="button" class="toolbar-cart-btn" id="headerCartBtn" title="سلة الطلبات" aria-label="سلة الطلبات">
-          <span class="toolbar-cart-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="toolbar-cart-badge is-empty" id="headerCartBadge">0</span></span>
+          <span class="toolbar-cart-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+          <span class="toolbar-cart-badge" id="headerCartBadge">0</span>
         </button>
       </div>
     </div>
@@ -221,25 +236,28 @@
   <div class="modal-backdrop" id="productModal">
     <div class="modal">
       <div class="modal-header"><h3 id="pmTitle" style="font-size:16px;">تفاصيل المنتج</h3><button class="modal-close" onclick="closeModal('productModal')">&times;</button></div>
-      <div class="pm-gallery-wrap">
-        <img id="pmImage" class="pm-main-img" src="" alt="" width="1000" height="1000">
-        <div id="pmThumbsRow" class="pm-thumbs-row" style="display:none;"></div>
-      </div>
-      <div class="price-row" style="margin-bottom:6px;"><span class="price-now" id="pmPrice" style="font-size:20px;"></span><span class="price-old" id="pmOldPrice"></span></div>
-      <div id="pmStock" style="margin-bottom:8px;"></div>
-      <div id="pmDesc" class="rich-desc"></div>
-      <div class="pm-qty-box" id="pmQtyBox">
-        <div class="pm-qty-stepper">
-          <button type="button" class="step-btn step-minus" id="pmQtyMinus">−</button>
-          <span class="step-qty" id="pmQtyVal">1</span>
-          <button type="button" class="step-btn step-plus" id="pmQtyPlus">+</button>
+      <div class="pm-scroll-body" id="pmScrollBody">
+        <div class="pm-gallery-wrap">
+          <img id="pmImage" class="pm-main-img" src="" alt="" width="1000" height="1000">
+          <div id="pmThumbsRow" class="pm-thumbs-row" style="display:none;"></div>
         </div>
-        <div><span style="font-size:12px;color:var(--muted);">المجموع: </span><strong class="pm-qty-sub" id="pmSubtotal">0 DH</strong></div>
+        <div class="price-row" style="margin-bottom:6px;"><span class="price-now" id="pmPrice" style="font-size:20px;"></span><span class="price-old" id="pmOldPrice"></span></div>
+        <div id="pmStock" style="margin-bottom:8px;"></div>
+        <div id="pmDesc" class="rich-desc"></div>
       </div>
-      <button class="btn-submit" id="pmAddCartBtn" style="padding:10px;font-size:14px;">اطلب الآن</button>
-      <div class="pm-secondary-actions">
-        <button type="button" class="share-product-btn" id="pmShareBtn">مشاركة المنتج</button>
-        <button class="send-wa-btn" id="pmOrderBtn" style="margin-top:0;flex:1;padding:10px;font-size:13px;">سرّع طلبي (واتساب)</button>
+      <div class="pm-sticky-footer">
+        <div class="pm-qty-box" id="pmQtyBox">
+          <div class="pm-qty-stepper">
+            <button type="button" class="step-btn step-minus" id="pmQtyMinus">−</button>
+            <span class="step-qty" id="pmQtyVal">1</span>
+            <button type="button" class="step-btn step-plus" id="pmQtyPlus">+</button>
+          </div>
+          <div><span style="font-size:12px;color:var(--muted);">المجموع: </span><strong class="pm-qty-sub" id="pmSubtotal">0 DH</strong></div>
+        </div>
+        <button class="btn-submit" id="pmAddCartBtn" style="padding:10px;font-size:14px;">اطلب الآن</button>
+        <div class="pm-secondary-actions">
+          <button type="button" class="share-product-btn" id="pmShareBtn">مشاركة رابط المنتج مع صديق</button>
+        </div>
       </div>
     </div>
   </div>
@@ -251,8 +269,8 @@
         <div class="order-summary-list" id="orderSummaryList"></div>
         <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="custName" placeholder="أدخل اسمك الكامل" /></div>
         <div class="form-group"><label>رقم الهاتف (واتساب) *</label><input type="tel" id="custPhone" placeholder="مثال: 0612345678" style="direction:ltr;text-align:right;" /></div>
-        <div class="form-group"><label>المدينة</label><input type="text" id="custCity" placeholder="مثال: بني ملال" /></div>
-        <div class="form-group"><label>العنوان (الحي / المنطقة)</label><input type="text" id="custAddress" placeholder="مثال: حي المسيرة، قرب..." /></div>
+        <div class="form-group"><label>المدينة *</label><input type="text" id="custCity" placeholder="مثال: بني ملال" /></div>
+        <div class="form-group"><label>العنوان (الحي / المنطقة) *</label><input type="text" id="custAddress" placeholder="مثال: حي المسيرة، قرب..." /></div>
         <div class="form-group"><label>ملاحظة إضافية (اختياري)</label><textarea id="custNote" rows="2" placeholder="أي تفاصيل إضافية..."></textarea></div>
         <button class="btn-submit" id="submitOrderBtn">تأكيد وإرسال الطلب</button>
       </div>
@@ -263,9 +281,36 @@
           <div class="success-title">تم إرسال طلبك</div>
           <div class="success-sub">وصل طلبك إلى المتجر. رقم الطلب:<br><span class="order-code-badge" id="confirmedOrderCode"></span></div>
           <button class="btn-submit" onclick="closeModal('checkoutModal')">متابعة التصفح</button>
-          <button class="send-wa-btn" id="sendCopyWaBtn">إرسال نسخة عبر واتساب (اختياري)</button>
+          <button class="send-wa-btn" id="sendCopyWaBtn">تسريع طلبي</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="waQuickModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 طلب جديد عبر واتساب</h3>
+        <button class="modal-close" onclick="closeModal('waQuickModal')">&times;</button>
+      </div>
+      <div class="order-summary-list" id="waQuickSummary"></div>
+      <div class="form-group">
+        <label>الاسم الكامل *</label>
+        <input type="text" id="waQuickName" placeholder="أدخل اسمك الكامل" />
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف *</label>
+        <input type="tel" id="waQuickPhone" placeholder="مثال: 0612345678" style="direction:ltr;text-align:right;" />
+      </div>
+      <div class="form-group">
+        <label>المدينة *</label>
+        <input type="text" id="waQuickCity" placeholder="مثال: بني ملال" />
+      </div>
+      <div class="form-group">
+        <label>العنوان (الحي / المنطقة) *</label>
+        <input type="text" id="waQuickAddress" placeholder="مثال: حي المسيرة، قرب..." />
+      </div>
+      <button type="button" class="send-wa-btn" id="waQuickSendBtn" style="margin-top:4px;">إرسال الطلب عبر واتساب</button>
     </div>
   </div>
 
@@ -371,7 +416,7 @@
       document.getElementById("storeSubtitle").textContent = STORE_CONFIG.storeSubtitle;
       document.getElementById("headerPhoneText").textContent = STORE_CONFIG.phoneDisplay;
       document.getElementById("headerPhoneLink").href = `tel:${STORE_CONFIG.phoneDisplay}`;
-      document.getElementById("storeFooter").innerHTML = `© ${new Date().getFullYear()} <strong>${escapeHtml(STORE_CONFIG.storeName)}</strong> — جميع الحقوق محفوظة`;
+      document.getElementById("storeFooter").innerHTML = `© ${new Date().getFullYear()} <a href="https://wa.me/212639080563" target="_blank" rel="noopener noreferrer" class="footer-brand-link">${escapeHtml(STORE_CONFIG.storeName)}</a> — جميع الحقوق محفوظة`;
       document.getElementById("brandLogo").innerHTML = `<img src="${escapeHtml(STORE_CONFIG.logoUrl)}" alt="${escapeHtml(STORE_CONFIG.storeName)}" onerror="this.src='${FALLBACK_IMG}'">`;
       renderCategories(); renderProducts(); updateCartUI();
     }
@@ -446,14 +491,14 @@
       document.getElementById("cartBar").classList.toggle("visible", q > 0);
       const badgeEl = document.getElementById("headerCartBadge");
       const hdrBtn = document.getElementById("headerCartBtn");
-      if (badgeEl) { badgeEl.textContent = q > 99 ? "99+" : String(q); badgeEl.classList.toggle("is-empty", q <= 0); }
+      if (badgeEl) badgeEl.textContent = q > 0 ? String(q) : "";
       if (hdrBtn) hdrBtn.classList.toggle("has-items", q > 0);
       if (document.getElementById("cartModal")?.classList.contains("open")) renderCartModal();
     }
 
     function openCartModal() {
       renderCartModal();
-      document.getElementById("cartModal").classList.add("open");
+      document.getElementById("cartModal").classList.add("open"); syncBodyScrollLock();
     }
 
     function renderCartModal() {
@@ -519,34 +564,40 @@
       };
     }
 
+    let pendingWaOrder = null;
+
     function orderSingleOnWhatsApp(id, customQty) {
       const p = products.find(i => i.id === id); if (!p || getStockInfo(p).out) return;
       const qty = customQty || cart[id] || 1;
       const totalPrice = Number(p.price) * qty;
       const info = getSavedCustomerInfo();
 
-      let customerName = info.name;
-      if (!customerName) {
-        const enteredName = prompt("عافاك أدخل اسمك الكامل باش يطلع في رسالة طلب التسريع:");
-        if (enteredName && enteredName.trim()) {
-          customerName = enteredName.trim();
-          try { localStorage.setItem("abdo_customer_name", customerName); } catch {}
-        }
-      }
-
-      let orderCode = info.orderCode;
-      if (!orderCode) {
-        const enteredCode = prompt("إلى كان عندك رقم الطلب أدخلو هنا (أو خليها فارغة إلى باقي ما سجلتيش طلب):");
-        if (enteredCode && enteredCode.trim()) {
-          orderCode = enteredCode.trim();
-        }
-      }
-
-      const nameLine = customerName ? `• الاسم: *${customerName}*\n` : "";
-      const codeLine = orderCode ? `• رقم الطلب: *${orderCode}*\n` : "";
-
-      openWhatsApp(`السلام عليكم، عفاك حاول تسرع وتسربي ليا هاد الطلب في أقرب وقت:\n\n${codeLine}${nameLine}• المنتج: *${p.name}*\n• الكمية: ${qty}\n• المجموع: ${totalPrice} ${STORE_CONFIG.currency}`);
+      pendingWaOrder = { product: p, qty, totalPrice };
+      document.getElementById("waQuickSummary").innerHTML = `
+        <div class="order-summary-item"><span>${escapeHtml(p.name)} × ${escapeHtml(qty)}</span><strong>${escapeHtml(totalPrice)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
+      document.getElementById("waQuickName").value = info.name || (document.getElementById("custName")?.value || "").trim();
+      document.getElementById("waQuickPhone").value = (document.getElementById("custPhone")?.value || "").trim();
+      document.getElementById("waQuickCity").value = (document.getElementById("custCity")?.value || "").trim();
+      document.getElementById("waQuickAddress").value = (document.getElementById("custAddress")?.value || "").trim();
+      document.getElementById("waQuickModal").classList.add("open"); syncBodyScrollLock();
     }
+
+    document.getElementById("waQuickSendBtn").addEventListener("click", () => {
+      if (!pendingWaOrder) return;
+      const { product: p, qty, totalPrice } = pendingWaOrder;
+      const customerName = document.getElementById("waQuickName").value.trim();
+      const customerPhone = document.getElementById("waQuickPhone").value.trim();
+      const customerCity = document.getElementById("waQuickCity").value.trim();
+      const customerAddress = document.getElementById("waQuickAddress").value.trim();
+      if (!customerName) return alert("عافاك أدخل الاسم الكامل");
+      if (!customerPhone || customerPhone.replace(/\D/g, "").length < 8) return alert("عافاك أدخل رقم هاتف صحيح");
+      if (!customerCity) return alert("عافاك أدخل المدينة");
+      if (!customerAddress) return alert("عافاك أدخل العنوان (الحي / المنطقة)");
+
+      try { localStorage.setItem("abdo_customer_name", customerName); } catch {}
+      closeModal("waQuickModal");
+      openWhatsApp(`🛒 *طلب جديد عبر واتساب*\n\nالسلام عليكم، أريد طلب المنتج التالي:\n\n• المنتج: *${p.name}*\n• الكمية: ${qty}\n• المجموع: *${totalPrice} ${STORE_CONFIG.currency}*\n\n• الاسم: *${customerName}*\n• الهاتف: *${customerPhone}*\n• المدينة: *${customerCity}*\n• العنوان: *${customerAddress}*`);
+    });
 
     function getProductShareUrl(p) {
       const url = new URL(window.location.href);
@@ -619,7 +670,7 @@
       document.getElementById("pmStock").innerHTML = renderStockBadgeHtml(p);
       const safe = sanitizeRichHtml(p.description || "");
       document.getElementById("pmDesc").innerHTML = safe.trim() ? safe : "<p>منتج عالي الجودة متوفر للطلب الآن.</p>";
-      const addBtn = document.getElementById("pmAddCartBtn"), waBtn = document.getElementById("pmOrderBtn"), shareBtn = document.getElementById("pmShareBtn");
+      const addBtn = document.getElementById("pmAddCartBtn"), shareBtn = document.getElementById("pmShareBtn");
       const qtyBox = document.getElementById("pmQtyBox"), qtyValEl = document.getElementById("pmQtyVal"), subEl = document.getElementById("pmSubtotal"), minusBtn = document.getElementById("pmQtyMinus"), plusBtn = document.getElementById("pmQtyPlus");
       let modalQty = Math.max(1, cart[id] || 1);
       if (s.tracked && modalQty > s.count) modalQty = Math.max(1, s.count);
@@ -636,7 +687,6 @@
       if (s.out) {
         qtyBox.style.display = "none";
         addBtn.disabled = true; addBtn.textContent = "غير متوفر حالياً"; addBtn.onclick = null;
-        waBtn.disabled = true; waBtn.onclick = null;
       } else {
         qtyBox.style.display = "flex";
         syncModalQty();
@@ -648,9 +698,9 @@
           renderProducts(); updateCartUI();
           closeModal("productModal"); openCheckout();
         };
-        waBtn.disabled = false; waBtn.onclick = () => orderSingleOnWhatsApp(id, modalQty);
       }
-      document.getElementById("productModal").classList.add("open");
+      const sbEl = document.getElementById("pmScrollBody"); if (sbEl) sbEl.scrollTop = 0;
+      document.getElementById("productModal").classList.add("open"); syncBodyScrollLock();
     }
 
     function openCheckout() {
@@ -664,7 +714,7 @@
       document.getElementById("orderSummaryList").innerHTML = html;
       document.getElementById("checkoutFormStep").style.display = "block";
       document.getElementById("checkoutSuccessStep").style.display = "none";
-      document.getElementById("checkoutModal").classList.add("open");
+      document.getElementById("checkoutModal").classList.add("open"); syncBodyScrollLock();
     }
 
     function saveOrderLocally(code, phone) {
@@ -684,7 +734,7 @@
         chipsEl.innerHTML = list.map((o, idx) => `<button type="button" class="saved-chip" data-chip-idx="${idx}">${escapeHtml(o.code)}</button>`).join("");
         if (list.length) { document.getElementById("trackCode").value = list[0].code; document.getElementById("trackPhone").value = list[0].phone; }
       } catch { chipsEl.innerHTML = ""; }
-      document.getElementById("trackModal").classList.add("open");
+      document.getElementById("trackModal").classList.add("open"); syncBodyScrollLock();
     }
 
     document.getElementById("savedOrderChips").addEventListener("click", e => {
@@ -744,7 +794,11 @@
       } finally { btn.disabled = false; btn.textContent = "🔍 بحث عن الطلب"; }
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function syncBodyScrollLock() {
+      const anyOpen = Boolean(document.querySelector(".modal-backdrop.open"));
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); syncBodyScrollLock(); }
     const themeBtn = document.getElementById("themeToggleBtn");
     themeBtn.addEventListener("click", () => { document.body.classList.toggle("dark-mode"); themeBtn.textContent = document.body.classList.contains("dark-mode") ? "☀️" : "🌙"; });
     const searchInputEl = document.getElementById("searchInput");
@@ -778,6 +832,8 @@
       const city = document.getElementById("custCity").value.trim(), address = document.getElementById("custAddress").value.trim(), note = document.getElementById("custNote").value.trim();
       if (!name) return alert("عافاك أدخل الاسم الكامل");
       if (!phone || phone.replace(/\D/g,"").length < 8) return alert("عافاك أدخل رقم هاتف صحيح");
+      if (!city) return alert("عافاك أدخل المدينة");
+      if (!address) return alert("عافاك أدخل العنوان (الحي / المنطقة)");
 
       let total = 0, itemsArr = [], itemsText = "";
       for (const [id, qty] of Object.entries(cart)) {
@@ -800,7 +856,7 @@
         try { localStorage.setItem("abdo_customer_name", name); } catch {}
         saveOrderLocally(orderCode, phone);
         document.getElementById("confirmedOrderCode").textContent = orderCode;
-        lastOrderWaMsg = `السلام عليكم، عفاك حاول تسرع وتسربي ليا هاد الطلب في أقرب وقت:\n\n• رقم الطلب: *${orderCode}*\n• الاسم: *${name}*\n${itemsText}\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nالهاتف: ${phone}${city ? `\nالمدينة: ${city}` : ""}${address ? `\nالعنوان/الحي: ${address}` : ""}${note ? `\nملاحظة: ${note}` : ""}`;
+        lastOrderWaMsg = `⚡ *تسريع الطلبية*\n\nالسلام عليكم، بغيت نسرّع طلبي من فضلكم:\n\n• رقم الطلب: *${orderCode}*\n• الاسم: *${name}*\n• الهاتف: *${phone}*${city ? `\n• المدينة: ${city}` : ""}${address ? `\n• العنوان/الحي: ${address}` : ""}\n\n${itemsText.trim()}\n\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nشكراً 🙏`;
         cart = {}; renderProducts(); updateCartUI();
         document.getElementById("checkoutFormStep").style.display = "none";
         document.getElementById("checkoutSuccessStep").style.display = "block";
@@ -809,8 +865,9 @@
     });
 
     document.getElementById("sendCopyWaBtn").addEventListener("click", () => { if (lastOrderWaMsg) openWhatsApp(lastOrderWaMsg); });
-    document.querySelectorAll(".modal-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
+    document.querySelectorAll(".modal-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) { el.classList.remove("open"); syncBodyScrollLock(); } }));
     loadProducts();
   </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0d2a51f005934e0d9e9a493b4861ca65"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
