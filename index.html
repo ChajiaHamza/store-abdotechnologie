@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --blue-electric:#0099ff; --blue-cyan:#00d2ff; --blue-royal:#0051ff; --brand-gradient:linear-gradient(135deg,#00c6ff 0%,#0066ff 55%,#0033cc 100%); --whatsapp:#25d366; --bg:#dfe9fb; --card:#eef3fc; --text:#0b132b; --muted:#54627d; --border:#c5d5f2; --input-bg:#e5eefc; --shadow:0 6px 20px rgba(0,81,255,0.08); --radius:16px; }
+    :root { --blue-electric:#0099ff; --blue-cyan:#00d2ff; --blue-royal:#0051ff; --brand-gradient:linear-gradient(135deg,#00c6ff 0%,#0066ff 55%,#0033cc 100%); --whatsapp:#25d366; --bg:#cfdcf2; --card:#e1eaf9; --text:#0b132b; --muted:#4b5a75; --border:#b2c5e6; --input-bg:#d6e2f5; --shadow:0 6px 20px rgba(0,81,255,0.08); --radius:16px; }
     body.dark-mode { --bg:#050b18; --card:#0c162d; --text:#f3f7ff; --muted:#93a8cf; --border:#1a2d57; --input-bg:#091226; --shadow:0 8px 25px rgba(0,153,255,0.12); }
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body { font-family:'Cairo',system-ui,sans-serif; background:var(--bg); color:var(--text); padding-bottom:96px; min-height:100vh; transition:background-color 0.25s,color 0.25s; }
@@ -60,7 +60,7 @@
     .grid.single-col .card-img-wrap { aspect-ratio:1/1; max-width:440px; width:100%; margin:0 auto; }
     .card-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
     .pm-gallery-wrap { margin-bottom:9px; display:flex; flex-direction:column; align-items:center; }
-    .pm-main-img { width:100%; max-width:236px; max-height:224px; aspect-ratio:1/1; border-radius:13px; border:1px solid var(--border); object-fit:cover; object-position:center; background:#0a1530; display:block; margin:0 auto; box-shadow:0 4px 14px rgba(5,11,24,0.12); }
+    .pm-main-img { width:100%; max-width:228px; max-height:218px; aspect-ratio:1/1; border-radius:14px; border:1.5px solid var(--border); object-fit:cover; object-position:center; background:#0a1530; display:block; margin:0 auto; box-shadow:0 6px 18px rgba(5,11,24,0.16); }
     .pm-thumbs-row { width:100%; display:flex; justify-content:center; gap:6px; overflow-x:auto; padding-top:7px; scrollbar-width:none; }
     .pm-thumbs-row::-webkit-scrollbar { display:none; }
     .pm-thumb-btn { width:58px; height:58px; border-radius:10px; border:2px solid var(--border); padding:0; background:#050b18; overflow:hidden; cursor:pointer; flex-shrink:0; opacity:0.75; }
@@ -203,7 +203,7 @@
       <button class="btn-submit" id="pmAddCartBtn" style="padding:10px;font-size:14px;">اطلب الآن</button>
       <div class="pm-secondary-actions">
         <button type="button" class="share-product-btn" id="pmShareBtn">مشاركة المنتج</button>
-        <button class="send-wa-btn" id="pmOrderBtn" style="margin-top:0;flex:1;padding:10px;font-size:13px;">تسريع الطلب (واتساب)</button>
+        <button class="send-wa-btn" id="pmOrderBtn" style="margin-top:0;flex:1;padding:10px;font-size:13px;">سرّع طلبي (واتساب)</button>
       </div>
     </div>
   </div>
@@ -416,7 +416,7 @@
       const qty = customQty || cart[id] || 1;
       const totalPrice = Number(p.price) * qty;
       if (expedite) {
-        openWhatsApp(`السلام عليكم، عفاك حاول تسرع وتسربي ليا هاد الطلب:\n\n• *${p.name}*\n• الكمية: ${qty}\n• المجموع: ${totalPrice} ${STORE_CONFIG.currency}`);
+        openWhatsApp(`السلام عليكم، عفاك حاول تسرع وتسربي ليا هاد الطلب في أقرب وقت:\n\n• *${p.name}*\n• الكمية: ${qty}\n• المجموع: ${totalPrice} ${STORE_CONFIG.currency}`);
         return;
       }
       openWhatsApp(`السلام عليكم، أريد طلب هذا المنتج:\n\n• *${p.name}*\n• الكمية: ${qty}\n• الثمن: ${totalPrice} ${STORE_CONFIG.currency}`);
