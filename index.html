@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --blue-electric:#0099ff; --blue-cyan:#00d2ff; --blue-royal:#0051ff; --brand-gradient:linear-gradient(135deg,#00c6ff 0%,#0066ff 55%,#0033cc 100%); --whatsapp:#25d366; --bg:#cfdcf2; --card:#e1eaf9; --text:#0b132b; --muted:#4b5a75; --border:#b2c5e6; --input-bg:#d6e2f5; --shadow:0 6px 20px rgba(0,81,255,0.08); --radius:16px; }
+    :root { --blue-electric:#0099ff; --blue-cyan:#00d2ff; --blue-royal:#0051ff; --brand-gradient:linear-gradient(135deg,#00c6ff 0%,#0066ff 55%,#0033cc 100%); --whatsapp:#25d366; --bg:#c8d7f0; --card:#dbe5f7; --text:#0b132b; --muted:#485773; --border:#a9bee3; --input-bg:#cedcf3; --shadow:0 6px 20px rgba(0,81,255,0.08); --radius:16px; }
     body.dark-mode { --bg:#050b18; --card:#0c162d; --text:#f3f7ff; --muted:#93a8cf; --border:#1a2d57; --input-bg:#091226; --shadow:0 8px 25px rgba(0,153,255,0.12); }
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body { font-family:'Cairo',system-ui,sans-serif; background:var(--bg); color:var(--text); padding-bottom:96px; min-height:100vh; transition:background-color 0.25s,color 0.25s; }
@@ -411,15 +411,28 @@
     }
 
     function openWhatsApp(msg) { window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); }
-    function orderSingleOnWhatsApp(id, customQty, expedite) {
+    function getSavedCustomerInfo() {
+      let savedName = (document.getElementById("custName")?.value || "").trim();
+      let savedOrderCode = (document.getElementById("confirmedOrderCode")?.textContent || "").trim();
+      try {
+        if (!savedName) savedName = (localStorage.getItem("abdo_customer_name") || "").trim();
+        if (!savedOrderCode) {
+          const list = JSON.parse(localStorage.getItem("abdo_my_orders") || "[]");
+          if (Array.isArray(list) && list.length && list[0].code) savedOrderCode = String(list[0].code).trim();
+        }
+      } catch {}
+      return {
+        name: savedName || "غير محدد",
+        orderCode: savedOrderCode || "غير محدد"
+      };
+    }
+
+    function orderSingleOnWhatsApp(id, customQty) {
       const p = products.find(i => i.id === id); if (!p || getStockInfo(p).out) return;
       const qty = customQty || cart[id] || 1;
       const totalPrice = Number(p.price) * qty;
-      if (expedite) {
-        openWhatsApp(`السلام عليكم، عفاك حاول تسرع وتسربي ليا هاد الطلب في أقرب وقت:\n\n• *${p.name}*\n• الكمية: ${qty}\n• المجموع: ${totalPrice} ${STORE_CONFIG.currency}`);
-        return;
-      }
-      openWhatsApp(`السلام عليكم، أريد طلب هذا المنتج:\n\n• *${p.name}*\n• الكمية: ${qty}\n• الثمن: ${totalPrice} ${STORE_CONFIG.currency}`);
+      const info = getSavedCustomerInfo();
+      openWhatsApp(`السلام عليكم، عفاك حاول تسرع وتسربي ليا هاد الطلب في أقرب وقت:\n\n• رقم الطلب: *${info.orderCode}*\n• الاسم: *${info.name}*\n• المنتج: *${p.name}*\n• الكمية: ${qty}\n• المجموع: ${totalPrice} ${STORE_CONFIG.currency}`);
     }
 
     function getProductShareUrl(p) {
@@ -522,7 +535,7 @@
           renderProducts(); updateCartUI();
           closeModal("productModal"); openCheckout();
         };
-        waBtn.disabled = false; waBtn.onclick = () => orderSingleOnWhatsApp(id, modalQty, true);
+        waBtn.disabled = false; waBtn.onclick = () => orderSingleOnWhatsApp(id, modalQty);
       }
       document.getElementById("productModal").classList.add("open");
     }
@@ -657,9 +670,10 @@
       try {
         const { data: orderCode, error } = await sb.rpc("submit_order", { p_name:name, p_phone:phone, p_city:loc, p_note:note, p_items:itemsArr, p_total:total });
         if (error) throw error;
+        try { localStorage.setItem("abdo_customer_name", name); } catch {}
         saveOrderLocally(orderCode, phone);
         document.getElementById("confirmedOrderCode").textContent = orderCode;
-        lastOrderWaMsg = `السلام عليكم، طلبية جديدة من *${name}* (${orderCode}):\n\n${itemsText}\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nالاسم: ${name}\nالهاتف: ${phone}${city ? `\nالمدينة: ${city}` : ""}${address ? `\nالعنوان/الحي: ${address}` : ""}${note ? `\nملاحظة: ${note}` : ""}`;
+        lastOrderWaMsg = `السلام عليكم، عفاك حاول تسرع وتسربي ليا هاد الطلب في أقرب وقت:\n\n• رقم الطلب: *${orderCode}*\n• الاسم: *${name}*\n${itemsText}\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nالهاتف: ${phone}${city ? `\nالمدينة: ${city}` : ""}${address ? `\nالعنوان/الحي: ${address}` : ""}${note ? `\nملاحظة: ${note}` : ""}`;
         cart = {}; renderProducts(); updateCartUI();
         document.getElementById("checkoutFormStep").style.display = "none";
         document.getElementById("checkoutSuccessStep").style.display = "block";
