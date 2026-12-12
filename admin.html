@@ -74,9 +74,9 @@
     .thumb-move-row { position:absolute; bottom:4px; left:4px; right:4px; display:flex; justify-content:space-between; gap:4px; }
     .thumb-move-btn { flex:1; border:none; border-radius:6px; background:rgba(5,11,24,0.82); color:#fff; font-size:11px; font-weight:800; padding:2px 0; cursor:pointer; }
     .editor-wrapper { border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#071022; }
-    .editor-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:8px; background:#0d1b38; border-bottom:1px solid var(--border); }
-    .ed-btn { min-width:34px; height:34px; padding:0 8px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.06); color:#fff; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
-    .ed-select { height:34px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:#071022; color:#fff; font-family:inherit; font-size:12px; padding:0 6px; outline:none; }
+    .editor-toolbar { display:flex; flex-direction:column; gap:6px; padding:8px; background:#0d1b38; border-bottom:1px solid var(--border); }
+    .ed-btn { min-width:0; width:100%; height:38px; padding:0 4px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.06); color:#fff; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+    .ed-select { width:100%; min-width:0; height:38px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:#071022; color:#fff; font-family:inherit; font-size:12px; padding:0 6px; outline:none; }
     .color-btn-wrap { display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 8px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.06); color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
     .color-btn-wrap input[type="color"] { width:20px; height:20px; border:none; padding:0; background:transparent; cursor:pointer; }
     .emoji-bar { display:flex; align-items:center; gap:6px; overflow-x:auto; padding:6px 8px; background:#0a152b; border-bottom:1px solid var(--border); scrollbar-width:none; }
@@ -137,6 +137,31 @@
     .ob-prog { border-color:rgba(245,158,11,0.4); color:#fcd34d; }
     .ob-done { border-color:rgba(34,197,94,0.4); color:#86efac; }
     .ob-cancel { border-color:rgba(239,68,68,0.4); color:#fca5a5; }
+    .period-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
+    .period-btn { padding:9px 4px; border-radius:11px; border:1px solid var(--border); background:#071022; color:var(--muted); font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
+    .period-btn.active { background:linear-gradient(135deg,#00c6ff,#0066ff); color:#fff; border-color:transparent; }
+    .stats-range { font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:10px; text-align:center; }
+    .stat-wide { grid-column:1 / -1; }
+    .top-prod-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed var(--border); font-size:13px; }
+    .top-prod-row:last-child { border-bottom:none; }
+    .top-prod-name { flex:1; min-width:0; font-weight:700; }
+    .top-prod-qty { color:var(--cyan); font-weight:900; white-space:nowrap; }
+    .chart-card { margin-top:12px; background:#071022; border:1px solid var(--border); border-radius:14px; padding:12px; }
+    .chart-title { font-size:13.5px; font-weight:800; color:#fff; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .chart-sub { font-size:11px; color:var(--muted); font-weight:700; }
+    .bar-chart { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; height:170px; padding:10px 6px 6px; border-bottom:1px solid var(--border); }
+    .bar-col { flex:1; min-width:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; }
+    .bar-val { font-size:10px; font-weight:800; color:#bae6fd; white-space:nowrap; }
+    .bar-track { width:100%; max-width:44px; flex:1; display:flex; align-items:flex-end; justify-content:center; }
+    .bar-fill { width:100%; min-height:4px; border-radius:8px 8px 2px 2px; background:linear-gradient(180deg,#00d2ff 0%,#0066ff 100%); transition:height 0.25s ease; }
+    .bar-lbl { font-size:10.5px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    .tb-row { display:grid; gap:6px; }
+    .tb-4 { grid-template-columns:repeat(4,1fr); }
+    .tb-3 { grid-template-columns:repeat(3,1fr); }
+    .tb-3c { grid-template-columns:1.3fr 1fr 1fr; }
+    .tb-6 { grid-template-columns:1.5fr 1.5fr repeat(4,1fr); }
+    .editor-toolbar .color-btn-wrap { width:100%; min-width:0; height:38px; justify-content:center; }
+    .ed-btn.active { background:linear-gradient(135deg,#00c6ff,#0066ff); border-color:transparent; color:#fff; box-shadow:0 0 0 2px rgba(0,210,255,0.35); }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -166,13 +191,16 @@
 
     <div id="adminPanel" class="hidden">
       <div class="nav-bar">
-        <div class="nav-current" id="currentPageLabel">🛒 الطلبيات</div>
+        <div class="nav-current" id="currentPageLabel">📊 الإحصائيات</div>
         <button type="button" class="hamburger-btn" id="menuToggleBtn" onclick="toggleNavMenu(event)" aria-expanded="false" aria-label="قائمة الصفحات">
           <span class="hamburger-lines"><span></span><span></span><span></span></span>
           <span>القائمة</span>
         </button>
         <div class="nav-menu hidden" id="navMenuDropdown">
-          <button type="button" class="tab-btn active" id="tabOrdersBtn" onclick="selectPage('orders')">
+          <button type="button" class="tab-btn active" id="tabStatsBtn" onclick="selectPage('stats')">
+            <span class="tab-btn-left">📊 الإحصائيات</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabOrdersBtn" onclick="selectPage('orders')">
             <span class="tab-btn-left">🛒 الطلبيات</span>
             <span class="tab-badge" id="newOrdersBadge">0</span>
           </button>
@@ -191,44 +219,7 @@
         </div>
       </div>
 
-      <div id="ordersSection">
-        <div class="card">
-          <h2><span>🛒 الطلبيات الواردة</span><span class="live-dot">● تحديث تلقائي</span></h2>
-          <div class="stats-grid">
-            <div class="stat-box">
-              <div class="stat-num" id="statNewOrders">0</div>
-              <div class="stat-lbl">طلبيات جديدة</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-num" style="color:#86efac;" id="statReceivedTotal">0 DH</div>
-              <div class="stat-lbl">مبيعات مستلمة</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-num" style="color:#fcd34d;" id="statLowStock">0</div>
-              <div class="stat-lbl">ستوك قليل (≤3)</div>
-            </div>
-          </div>
-          <div id="lowStockAlertBox" class="low-stock-box hidden">
-            <div class="low-stock-title">
-              <span>⚡ تنبيه الستوك القليل (أقل من أو يساوي 3)</span>
-              <span id="lowStockAlertCount">0</span>
-            </div>
-            <div id="lowStockChips" class="low-stock-chips"></div>
-          </div>
-          <div class="admin-filters">
-            <input type="text" id="orderSearch" placeholder="🔍 قلب بالاسم، الهاتف، الرقم..." oninput="renderOrdersList()" />
-            <select id="orderStatusFilter" onchange="renderOrdersList()">
-              <option value="الكل">كل الحالات</option>
-              <option value="اليوم">طلبيات اليوم</option>
-              <option value="جديد">جديد</option>
-              <option value="في الطريق">في الطريق</option>
-              <option value="تم الاستلام">تم الاستلام</option>
-              <option value="ملغاة">ملغاة</option>
-            </select>
-          </div>
-          <div id="ordersList">جاري التحميل...</div>
-        </div>
-      </div>
+
 
       <div id="productsSection" class="hidden">
         <div class="card">
@@ -264,24 +255,32 @@
             <label class="field-label">وصف المنتج</label>
             <div class="editor-wrapper">
               <div class="editor-toolbar">
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('bold')"><b>B</b></button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('italic')"><i>I</i></button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('underline')"><u>U</u></button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('strikeThrough')"><s>S</s></button>
-                <select id="fontSizeSel" class="ed-select" onchange="fmtFontSize(this.value)">
-                  <option value="">الحجم</option><option value="2">صغير</option><option value="3">عادي</option><option value="4">متوسط</option><option value="5">كبير</option><option value="6">كبير جداً</option>
-                </select>
-                <label class="color-btn-wrap"><span>لون</span><input type="color" value="#00d2ff" onchange="fmtColor('foreColor',this.value)"></label>
-                <label class="color-btn-wrap"><span>تظليل</span><input type="color" value="#1e3a8a" onchange="fmtColor('hiliteColor',this.value)"></label>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('justifyRight')">يمين</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('justifyCenter')">وسط</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('justifyLeft')">يسار</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList')">• نقاط</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList')">1. أرقام</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmtLink()">🔗</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('removeFormat')">🧹</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('undo')">↩️</button>
-                <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('redo')">↪️</button>
+                <div class="tb-row tb-4">
+                  <button type="button" class="ed-btn" data-cmd="bold" onmousedown="event.preventDefault()" onclick="fmt('bold')"><b>B</b></button>
+                  <button type="button" class="ed-btn" data-cmd="italic" onmousedown="event.preventDefault()" onclick="fmt('italic')"><i>I</i></button>
+                  <button type="button" class="ed-btn" data-cmd="underline" onmousedown="event.preventDefault()" onclick="fmt('underline')"><u>U</u></button>
+                  <button type="button" class="ed-btn" data-cmd="strikeThrough" onmousedown="event.preventDefault()" onclick="fmt('strikeThrough')"><s>S</s></button>
+                </div>
+                <div class="tb-row tb-3c">
+                  <select id="fontSizeSel" class="ed-select" onchange="fmtFontSize(this.value)">
+                    <option value="">الحجم</option><option value="2">صغير</option><option value="3">عادي</option><option value="4">متوسط</option><option value="5">كبير</option><option value="6">كبير جداً</option>
+                  </select>
+                  <label class="color-btn-wrap"><span>لون</span><input type="color" value="#00d2ff" onchange="fmtColor('foreColor',this.value)"></label>
+                  <label class="color-btn-wrap"><span>تظليل</span><input type="color" value="#1e3a8a" onchange="fmtColor('hiliteColor',this.value)"></label>
+                </div>
+                <div class="tb-row tb-3">
+                  <button type="button" class="ed-btn" data-cmd="justifyRight" onmousedown="event.preventDefault()" onclick="fmt('justifyRight')">يمين</button>
+                  <button type="button" class="ed-btn" data-cmd="justifyCenter" onmousedown="event.preventDefault()" onclick="fmt('justifyCenter')">وسط</button>
+                  <button type="button" class="ed-btn" data-cmd="justifyLeft" onmousedown="event.preventDefault()" onclick="fmt('justifyLeft')">يسار</button>
+                </div>
+                <div class="tb-row tb-6">
+                  <button type="button" class="ed-btn" data-cmd="insertUnorderedList" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList')">• نقاط</button>
+                  <button type="button" class="ed-btn" data-cmd="insertOrderedList" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList')">1. أرقام</button>
+                  <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmtLink()">🔗</button>
+                  <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('removeFormat')">🧹</button>
+                  <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('undo')">↩️</button>
+                  <button type="button" class="ed-btn" onmousedown="event.preventDefault()" onclick="fmt('redo')">↪️</button>
+                </div>
               </div>
               <div class="emoji-bar">
                 <button type="button" class="emoji-btn" onmousedown="event.preventDefault()" onclick="insertText('✅ ')">✅</button>
@@ -314,6 +313,58 @@
             <select id="adminCatFilter" onchange="renderAdminList()"><option value="الكل">كل الفئات</option></select>
           </div>
           <div id="adminProductsList">جاري التحميل...</div>
+        </div>
+      </div>
+
+      <div id="statsSection">
+        <div class="card">
+          <h2><span>📊 الإحصائيات</span><span class="live-dot">● تحديث تلقائي</span></h2>
+          <div class="period-row" id="periodRow">
+            <button type="button" class="period-btn active" data-period="day">اليوم</button>
+            <button type="button" class="period-btn" data-period="week">7 أيام</button>
+            <button type="button" class="period-btn" data-period="month">الشهر</button>
+            <button type="button" class="period-btn" data-period="year">العام</button>
+          </div>
+          <div class="stats-range" id="statsRangeLabel"></div>
+          <div class="stats-grid">
+            <div class="stat-box stat-wide">
+              <div class="stat-num" style="color:#86efac;font-size:24px;" id="pStatSales">0 DH</div>
+              <div class="stat-lbl">مبيعات مستلمة</div>
+            </div>
+            <div class="stat-box"><div class="stat-num" id="pStatAll">0</div><div class="stat-lbl">كل الطلبيات</div></div>
+            <div class="stat-box"><div class="stat-num" id="pStatNew">0</div><div class="stat-lbl">جديدة</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#fcd34d;" id="pStatWay">0</div><div class="stat-lbl">في الطريق</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#86efac;" id="pStatDone">0</div><div class="stat-lbl">مستلمة</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#fca5a5;" id="pStatCancel">0</div><div class="stat-lbl">ملغاة</div></div>
+            <div class="stat-box"><div class="stat-num" id="pStatAvg">0 DH</div><div class="stat-lbl">متوسط الطلبية</div></div>
+          </div>
+          <h3 style="font-size:14px;margin:6px 0 4px;">🏆 أكثر المنتجات طلباً</h3>
+          <div id="pTopProducts"></div>
+          <div class="chart-card">
+            <div class="chart-title">
+              <span>📈 جدول بياني للمبيعات المستلمة</span>
+              <span class="chart-sub" id="statsChartSubtitle"></span>
+            </div>
+            <div class="bar-chart" id="statsBarChart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ordersSection" class="hidden">
+        <div class="card">
+          <h2><span>🛒 الطلبيات الواردة</span><span class="live-dot">● تحديث تلقائي</span></h2>
+          <div class="admin-filters">
+            <input type="text" id="orderSearch" placeholder="🔍 قلب بالاسم، الهاتف، الرقم..." oninput="renderOrdersList()" />
+            <select id="orderStatusFilter" onchange="renderOrdersList()">
+              <option value="الكل">كل الحالات</option>
+              <option value="اليوم">طلبيات اليوم</option>
+              <option value="جديد">جديد</option>
+              <option value="في الطريق">في الطريق</option>
+              <option value="تم الاستلام">تم الاستلام</option>
+              <option value="ملغاة">ملغاة</option>
+            </select>
+          </div>
+          <div id="ordersList">جاري التحميل...</div>
         </div>
       </div>
 
@@ -391,7 +442,8 @@
       orders: "🛒 الطلبيات",
       edit: "✏️ تعديل المنتجات",
       products: "➕ إضافة منتج جديد",
-      oos: "⚠️ النواقص"
+      oos: "⚠️ النواقص",
+      stats: "📊 الإحصائيات"
     };
 
     function closeNavMenu() {
@@ -421,8 +473,37 @@
       if (navBar && !navBar.contains(e.target)) closeNavMenu();
     });
 
+    function getInitialPageTab() {
+      const valid = ["stats", "orders", "products", "edit", "oos"];
+      try {
+        const h = (window.location.hash || "").replace(/^#/, "");
+        const params = new URLSearchParams(h);
+        const fromHash = params.get("tab");
+        if (valid.includes(fromHash)) return fromHash;
+      } catch {}
+      try {
+        const fromSession = sessionStorage.getItem("abdo_admin_active_tab");
+        if (valid.includes(fromSession)) return fromSession;
+      } catch {}
+      return "stats";
+    }
+
+    function persistPageTab(tab) {
+      try { sessionStorage.setItem("abdo_admin_active_tab", tab); } catch {}
+      try {
+        const curHash = (window.location.hash || "").replace(/^#/, "");
+        const params = new URLSearchParams(curHash);
+        params.set("tab", tab);
+        const nextHash = "#" + params.toString();
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, "", nextHash);
+        }
+      } catch {}
+    }
+
     function switchTab(tab) {
-      const validTab = ["orders", "products", "edit", "oos"].includes(tab) ? tab : "orders";
+      const validTab = ["stats", "orders", "products", "edit", "oos"].includes(tab) ? tab : "stats";
+      persistPageTab(validTab);
       const isProducts = validTab === "products";
       const isEdit = validTab === "edit";
       const isOrders = validTab === "orders";
@@ -431,6 +512,9 @@
       document.getElementById("editProductsSection").classList.toggle("hidden", !isEdit);
       document.getElementById("ordersSection").classList.toggle("hidden", !isOrders);
       document.getElementById("outOfStockSection").classList.toggle("hidden", !isOos);
+      document.getElementById("statsSection").classList.toggle("hidden", validTab !== "stats");
+      document.getElementById("tabStatsBtn").classList.toggle("active", validTab === "stats");
+      if (validTab === "stats") renderPeriodStats();
       document.getElementById("tabProductsBtn").classList.toggle("active", isProducts);
       document.getElementById("tabEditProductsBtn").classList.toggle("active", isEdit);
       document.getElementById("tabOrdersBtn").classList.toggle("active", isOrders);
@@ -448,9 +532,33 @@
       if (savedRange) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); }
     }
     ["keyup","mouseup","touchend","blur"].forEach(e => editorEl.addEventListener(e, saveSelection));
-    function fmt(cmd, val=null) { restoreSelection(); document.execCommand(cmd, false, val); saveSelection(); }
+    const TB_STATE_CMDS = ["bold","italic","underline","strikeThrough","justifyRight","justifyCenter","justifyLeft","insertUnorderedList","insertOrderedList"];
+    function updateToolbarState() {
+      TB_STATE_CMDS.forEach(cmd => {
+        let on = false;
+        try { on = document.queryCommandState(cmd); } catch {}
+        document.querySelectorAll('.editor-toolbar [data-cmd="' + cmd + '"]').forEach(b => b.classList.toggle("active", !!on));
+      });
+    }
+    // على الهاتف تحديد النص بالسحب ما كيطلقش touchend/keyup، فكنتبعو تغيّر التحديد مباشرة
+    document.addEventListener("selectionchange", () => {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && editorEl.contains(sel.anchorNode) && editorEl.contains(sel.focusNode)) {
+        savedRange = sel.getRangeAt(0).cloneRange();
+        updateToolbarState();
+      }
+    });
+    // منع ضغطة أزرار الأدوات من سحب التركيز (ومسح التحديد) على الهاتف
+    document.querySelector(".editor-toolbar")?.addEventListener("pointerdown", e => { if (e.target.closest(".ed-btn")) e.preventDefault(); });
+    // بلا تحديد: التنسيق كيتفعّل لما غادي تكتب؛ مع تحديد: كيتطبق على الجزء المحدد فقط
+    function fmt(cmd, val=null) {
+      restoreSelection();
+      document.execCommand(cmd, false, val);
+      saveSelection();
+      updateToolbarState();
+    }
     function fmtFontSize(s) { if (!s) return; fmt("fontSize", s); document.getElementById("fontSizeSel").value = ""; }
-    function fmtColor(cmd, c) { restoreSelection(); document.execCommand("styleWithCSS", false, true); document.execCommand(cmd, false, c); saveSelection(); }
+    function fmtColor(cmd, c) { restoreSelection(); document.execCommand("styleWithCSS", false, true); document.execCommand(cmd, false, c); document.execCommand("styleWithCSS", false, false); saveSelection(); updateToolbarState(); }
     function fmtLink() { saveSelection(); const u = prompt("حط الرابط (https://...)"); if (u && u.trim()) fmt("createLink", u.trim()); }
     function insertText(t) { restoreSelection(); document.execCommand("insertText", false, t); saveSelection(); }
     function escapeHtml(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
@@ -491,7 +599,10 @@
     }
 
     async function init() {
-      switchTab("orders");
+      switchTab(getInitialPageTab());
+      window.addEventListener("hashchange", () => {
+        switchTab(getInitialPageTab());
+      });
       const { data:{ session } } = await sb.auth.getSession();
       toggleAuthUI(session);
       sb.auth.onAuthStateChange((_ev, session) => toggleAuthUI(session));
@@ -547,6 +658,7 @@
       allOrders = rows;
       document.getElementById("newOrdersBadge").textContent = allOrders.filter(o => o.status === "جديد").length;
       renderOrdersList();
+      renderPeriodStats();
     }
 
     function normalizeStatus(st) {
@@ -581,13 +693,146 @@
       const statRec = document.getElementById("statReceivedTotal");
       if (statNew) statNew.textContent = newCount;
       if (statRec) statRec.textContent = `${receivedSum} DH`;
+      renderPeriodStats();
     }
+
+    let statsPeriod = "day";
+    try { const sp = localStorage.getItem("abdo_stats_period"); if (["day","week","month","year"].includes(sp)) statsPeriod = sp; } catch {}
+
+    function getPeriodStart(p) {
+      const n = new Date();
+      const d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+      if (p === "week") { d.setDate(d.getDate() - 6); return d; }
+      if (p === "month") return new Date(n.getFullYear(), n.getMonth(), 1);
+      if (p === "year") return new Date(n.getFullYear(), 0, 1);
+      return d;
+    }
+
+    function renderPeriodStats() {
+      const salesEl = document.getElementById("pStatSales");
+      if (!salesEl) return;
+      document.querySelectorAll("#periodRow .period-btn").forEach(b => b.classList.toggle("active", b.dataset.period === statsPeriod));
+      const start = getPeriodStart(statsPeriod);
+      const labels = { day: "اليوم", week: "آخر 7 أيام (من", month: "الشهر الحالي (من", year: "العام الحالي (من" };
+      const fmtD = d => d.toLocaleDateString("ar-MA", { year: "numeric", month: "2-digit", day: "2-digit" });
+      document.getElementById("statsRangeLabel").textContent = statsPeriod === "day" ? `اليوم · ${fmtD(start)}` : `${labels[statsPeriod]} ${fmtD(start)})`;
+      const list = allOrders.filter(o => o.created_at && new Date(o.created_at) >= start);
+      const byStatus = st => list.filter(o => normalizeStatus(o.status) === st);
+      const done = byStatus("تم الاستلام");
+      const sales = done.reduce((a, o) => a + (Number(o.total) || 0), 0);
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set("pStatSales", `${sales} DH`);
+      set("pStatAll", list.length);
+      set("pStatNew", byStatus("جديد").length);
+      set("pStatWay", byStatus("في الطريق").length);
+      set("pStatDone", done.length);
+      set("pStatCancel", byStatus("ملغاة").length);
+      set("pStatAvg", `${done.length ? Math.round(sales / done.length) : 0} DH`);
+
+      const counts = new Map();
+      list.filter(o => normalizeStatus(o.status) !== "ملغاة").forEach(o => {
+        (Array.isArray(o.items) ? o.items : []).forEach(it => {
+          const name = it && it.name; if (!name) return;
+          counts.set(name, (counts.get(name) || 0) + (Number(it.qty) || 0));
+        });
+      });
+      const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      document.getElementById("pTopProducts").innerHTML = top.length
+        ? top.map(([n, q], i) => `<div class="top-prod-row"><span class="top-prod-name">${i + 1}. ${escapeHtml(n)}</span><span class="top-prod-qty">× ${q}</span></div>`).join("")
+        : `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:10px;">ماكاين حتى طلبية فهاد المدة.</div>`;
+      renderStatsChart(done);
+    }
+
+    function renderStatsChart(doneOrders) {
+      const chartEl = document.getElementById("statsBarChart");
+      const subEl = document.getElementById("statsChartSubtitle");
+      if (!chartEl) return;
+
+      const buckets = [];
+      const now = new Date();
+
+      if (statsPeriod === "day") {
+        if (subEl) subEl.textContent = "حسب الفترات الزمنية اليوم";
+        const slots = [
+          { label: "00-06", start: 0, end: 6 },
+          { label: "06-12", start: 6, end: 12 },
+          { label: "12-18", start: 12, end: 18 },
+          { label: "18-24", start: 18, end: 24 }
+        ];
+        for (const s of slots) {
+          const sum = doneOrders
+            .filter(o => {
+              if (!o.created_at) return false;
+              const h = new Date(o.created_at).getHours();
+              return h >= s.start && h < s.end;
+            })
+            .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+          buckets.push({ label: s.label, value: sum });
+        }
+      } else if (statsPeriod === "week") {
+        if (subEl) subEl.textContent = "آخر 7 أيام";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          const sum = doneOrders
+            .filter(o => {
+              if (!o.created_at) return false;
+              const od = new Date(o.created_at);
+              return od.getFullYear() === d.getFullYear() && od.getMonth() === d.getMonth() && od.getDate() === d.getDate();
+            })
+            .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+          const lbl = d.toLocaleDateString("ar-MA", { weekday: "short" });
+          buckets.push({ label: lbl, value: sum });
+        }
+      } else if (statsPeriod === "month") {
+        if (subEl) subEl.textContent = "حسب أسابيع الشهر";
+        const weeks = [
+          { label: "أسبوع 1", d1: 1, d2: 7 },
+          { label: "أسبوع 2", d1: 8, d2: 14 },
+          { label: "أسبوع 3", d1: 15, d2: 21 },
+          { label: "أسبوع 4+", d1: 22, d2: 31 }
+        ];
+        for (const w of weeks) {
+          const sum = doneOrders
+            .filter(o => {
+              if (!o.created_at) return false;
+              const day = new Date(o.created_at).getDate();
+              return day >= w.d1 && day <= w.d2;
+            })
+            .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+          buckets.push({ label: w.label, value: sum });
+        }
+      } else {
+        if (subEl) subEl.textContent = "حسب أشهر السنة";
+        for (let m = 0; m < 12; m++) {
+          const sum = doneOrders
+            .filter(o => o.created_at && new Date(o.created_at).getMonth() === m)
+            .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+          const lbl = new Date(now.getFullYear(), m, 1).toLocaleDateString("ar-MA", { month: "short" });
+          buckets.push({ label: lbl, value: sum });
+        }
+      }
+
+      const maxVal = Math.max(...buckets.map(b => b.value), 0);
+      chartEl.innerHTML = buckets.map(b => {
+        const pct = maxVal > 0 ? Math.max(4, Math.round((b.value / maxVal) * 100)) : 4;
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${escapeHtml(b.value)}</div>
+            <div class="bar-track"><div class="bar-fill" style="height:${pct}%;"></div></div>
+            <div class="bar-lbl">${escapeHtml(b.label)}</div>
+          </div>`;
+      }).join("");
+    }
+
+    document.getElementById("periodRow").addEventListener("click", e => {
+      const b = e.target.closest(".period-btn"); if (!b) return;
+      statsPeriod = b.dataset.period;
+      try { localStorage.setItem("abdo_stats_period", statsPeriod); } catch {}
+      renderPeriodStats();
+    });
 
     function updateLowStockAlert() {
       const lowList = allProducts.filter(p => p.stock !== null && p.stock !== undefined && Number(p.stock) > 0 && Number(p.stock) <= 3);
-      const statLow = document.getElementById("statLowStock");
-      if (statLow) statLow.textContent = lowList.length;
-
       const box = document.getElementById("lowStockAlertBox");
       const chips = document.getElementById("lowStockChips");
       const cnt = document.getElementById("lowStockAlertCount");
