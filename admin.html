@@ -7,6 +7,8 @@
 <meta name="description" content="لوحة تحكم نموذج متجر Abdo Technologie: إحصاءات، طلبات، منتجات، ونواقص المخزون.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#050B18">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314120F'/%3E%3Cpath d='M37 8 21 36h10l-3 20 19-30H33z' fill='%23F7F5F0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5345,8 +5347,11 @@ $$("[data-close-app]").forEach(el => el.addEventListener("click", () => {
   $("#appModal").hidden = true; document.body.style.overflow = "";
 }));
 
+/* the service worker is what makes the panel installable on a phone */
 if ("serviceWorker" in navigator && location.protocol === "https:"){
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+  });
 }
 
 </script>

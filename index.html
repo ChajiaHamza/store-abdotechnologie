@@ -397,7 +397,7 @@
       <div class="step-card"><span class="step-num">3</span><div><b>أرسل عبر واتساب</b><p>تُسجَّل الطلبية في المتجر، وتُفتح رسالة واتساب فيها الطلب كاملًا.</p></div></div>
     </section>
 
-    <div class="shop-head" id="shopHead">
+    <div class="shop-head" id="products" style="scroll-margin-top:96px;">
       <div>
         <h2>المنتجات</h2>
         <p class="shop-sub" id="resultCount">جاري تحميل المنتجات…</p>
@@ -433,7 +433,6 @@
         <button type="button" id="ftrTrackBtn">تتبّع الطلب</button>
         <button type="button" id="ftrWishBtn">المفضلة</button>
         <button type="button" id="ftrWaBtn">واتساب</button>
-        <a href="admin.html">لوحة التحكم</a>
       </div>
       <div id="storeFooter"></div>
     </footer>
@@ -547,6 +546,14 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="installHelpModal">
+    <div class="modal">
+      <div class="modal-header"><h3>تنزيل التطبيق</h3><button class="modal-close" onclick="closeModal('installHelpModal')">&times;</button></div>
+      <div id="installHelpBody" style="font-size:14px;line-height:1.9;color:var(--text);"></div>
+      <button class="btn-submit" type="button" onclick="closeModal('installHelpModal')">حسنًا</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="menuModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
       <div class="modal-header"><h3 id="menuTitle" style="font-size:16px;">القائمة</h3><button class="modal-close" onclick="closeModal('menuModal')">&times;</button></div>
@@ -557,8 +564,8 @@
         <button type="button" class="menu-item" id="menuCartBtn"><span class="ic">🛒</span> سلة الطلبات</button>
         <a class="menu-item" href="tel:0716138042"><span class="ic">📞</span> اتصل بالمتجر</a>
         <button type="button" class="menu-item" id="menuWaBtn"><span class="ic">💬</span> واتساب المتجر</button>
+        <button type="button" class="menu-item" id="menuInstallBtn"><span class="ic">⬇️</span> تنزيل التطبيق</button>
         <button type="button" class="menu-item" id="menuThemeBtn"><span class="ic">🌙</span> الوضع الليلي / النهاري</button>
-        <a class="menu-item" href="admin.html"><span class="ic">🔐</span> لوحة التحكم</a>
       </div>
     </div>
   </div>
@@ -1442,31 +1449,56 @@
 
     /* ---------- تطبيق الهاتف (PWA) ---------- */
     let deferredInstall = null;
-    function setupInstall() {
+    const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    /* the browser fires this once the store is installable: keep it for the
+       menu item and the bar, even if the bar was dismissed earlier */
+    window.addEventListener("beforeinstallprompt", ev => {
+      ev.preventDefault();
+      deferredInstall = ev;
       const bar = document.getElementById("installBar");
-      if (!bar) return;
       let dismissed = false;
       try { dismissed = localStorage.getItem("abdo_install_dismissed") === "1"; } catch {}
-      if (dismissed) return;
-      window.addEventListener("beforeinstallprompt", ev => {
-        ev.preventDefault();
-        deferredInstall = ev;
-        bar.classList.add("show");
-      });
-      document.getElementById("installBtn").addEventListener("click", async () => {
-        if (!deferredInstall) { bar.classList.remove("show"); return; }
-        deferredInstall.prompt();
-        try { await deferredInstall.userChoice; } catch {}
-        deferredInstall = null;
-        bar.classList.remove("show");
-      });
-      document.getElementById("installClose").addEventListener("click", () => {
-        bar.classList.remove("show");
+      if (bar && !dismissed) bar.classList.add("show");
+    });
+    function installHint() {
+      const html = isIos()
+        ? `<p>في سفاري على الآيفون: اضغط زر المشاركة (المربع الذي يخرج منه سهم)، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>، ثم <b>«إضافة»</b>. يفتح المتجر بعدها كتطبيق مستقل.</p>`
+        : `<p>افتح قائمة المتصفح (⋮) واختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>. يفتح المتجر بعدها كتطبيق مستقل.</p>`;
+      const body = document.getElementById("installHelpBody");
+      if (body) body.innerHTML = html;
+      document.getElementById("installHelpModal")?.classList.add("open");
+      syncBodyScrollLock();
+    }
+    async function installApp() {
+      if (isStandalone()) { toast("التطبيق مثبَّت على هذا الجهاز بالفعل."); return; }
+      if (deferredInstall) {
+        try {
+          deferredInstall.prompt();
+          const res = await deferredInstall.userChoice.catch(() => ({ outcome: "dismissed" }));
+          deferredInstall = null;
+          document.getElementById("installBar")?.classList.remove("show");
+          if (res && res.outcome === "accepted") toast("جارٍ تثبيت التطبيق…", "ok");
+          return;
+        } catch { deferredInstall = null; }
+      }
+      installHint();
+    }
+    function setupInstall() {
+      const bar = document.getElementById("installBar");
+      document.getElementById("installBtn")?.addEventListener("click", installApp);
+      document.getElementById("menuInstallBtn")?.addEventListener("click", () => { closeModal("menuModal"); installApp(); });
+      document.getElementById("installClose")?.addEventListener("click", () => {
+        bar?.classList.remove("show");
         try { localStorage.setItem("abdo_install_dismissed", "1"); } catch {}
       });
     }
+    /* the service worker is what makes the store installable on a phone */
     if ("serviceWorker" in navigator && location.protocol === "https:") {
-      /* preview: service worker disabled */
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+      });
     }
 
     wish = readWish();
