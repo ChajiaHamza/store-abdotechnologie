@@ -308,6 +308,18 @@
       #contactWaBtn { display:none; }
     }
     .install-x { background:transparent !important; color:var(--muted) !important; padding:4px 6px !important; font-size:15px !important; }
+    /* ===== home rows: best sellers and new arrivals ===== */
+    .trust-bar { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 2px; }
+    .trust-item { display:inline-flex; align-items:center; gap:7px; background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:900; text-decoration:none; box-shadow:var(--shadow); }
+    .trust-item .ic { font-size:14px; }
+    .trust-item:hover { border-color:var(--blue-electric); color:var(--blue-royal); }
+    .home-rows { margin: 16px 0 2px; }
+    .home-row { margin-bottom: 20px; }
+    .home-row .shop-head { margin-bottom: 10px; align-items:flex-end; }
+    .home-row .shop-head h2 { font-size:16px; font-weight:900; color:var(--text); }
+    .home-row .grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
+    .row-badge { display:inline-block; font-size:10px; font-weight:900; color:#fff; background:var(--brand-gradient); border-radius:999px; padding:2px 7px; margin-inline-start:5px; vertical-align:middle; }
+    @media (max-width:520px) { .home-row .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
 <body>
@@ -400,6 +412,26 @@
       <div class="step-card"><span class="step-num">3</span><div><b>أرسل عبر واتساب</b><p>تُسجَّل الطلبية في المتجر، وتُفتح رسالة واتساب فيها الطلب كاملًا.</p></div></div>
     </section>
 
+    <div class="trust-bar" aria-label="ضمان المتجر">
+      <a class="trust-item" href="returns.html"><span class="ic">🛡️</span> ضمان 3 أشهر</a>
+      <a class="trust-item" href="returns.html"><span class="ic">↩️</span> سياسة الإرجاع</a>
+    </div>
+
+    <section class="home-rows" id="homeRows" aria-label="مختارات من المتجر">
+      <div class="home-row" id="bestRow" hidden>
+        <div class="shop-head">
+          <div><h2 id="bestTitle">الأكثر مبيعاً</h2><p class="shop-sub" id="bestSub">يُحسب من طلبات المتجر</p></div>
+        </div>
+        <div class="grid" id="bestGrid"></div>
+      </div>
+      <div class="home-row" id="newRow" hidden>
+        <div class="shop-head">
+          <div><h2>وصل جديد <span class="row-badge">جديد</span></h2><p class="shop-sub">آخر ما أُضيف إلى المتجر</p></div>
+        </div>
+        <div class="grid" id="newGrid"></div>
+      </div>
+    </section>
+
     <div class="shop-head" id="products" style="scroll-margin-top:96px;">
       <div>
         <h2>المنتجات</h2>
@@ -433,6 +465,8 @@
     <footer class="footer">
       <div class="footer-links">
         <a href="#products">المنتجات</a>
+        <a href="returns.html">الضمان والإرجاع</a>
+        <a href="about.html">من نحن</a>
         <button type="button" id="ftrTrackBtn">تتبّع الطلب</button>
         <button type="button" id="ftrWishBtn">المفضلة</button>
         <button type="button" id="ftrWaBtn">واتساب</button>
@@ -570,6 +604,8 @@
       <div class="modal-header"><h3 id="menuTitle" style="font-size:16px;">القائمة</h3><button class="modal-close" onclick="closeModal('menuModal')">&times;</button></div>
       <div class="menu-list">
         <a class="menu-item" href="#products"><span class="ic">🛍️</span> المنتجات</a>
+        <a class="menu-item" href="returns.html"><span class="ic">🛡️</span> الضمان والإرجاع</a>
+        <a class="menu-item" href="about.html"><span class="ic">🏪</span> من نحن</a>
         <button type="button" class="menu-item" id="menuWishBtn"><span class="ic">❤️</span> المفضلة</button>
         <button type="button" class="menu-item" id="menuTrackBtn"><span class="ic">📦</span> تتبّع طلبك</button>
         <button type="button" class="menu-item" id="menuCartBtn"><span class="ic">🛒</span> سلة الطلبات</button>
@@ -774,7 +810,7 @@
       document.getElementById("headerPhoneLink").href = `tel:${STORE_CONFIG.phoneDisplay}`;
       document.getElementById("storeFooter").innerHTML = `© ${new Date().getFullYear()} <a href="https://wa.me/212639080563" target="_blank" rel="noopener noreferrer" class="footer-brand-link">${escapeHtml(STORE_CONFIG.storeName)}</a> — جميع الحقوق محفوظة`;
       document.getElementById("brandLogo").innerHTML = `<img src="${escapeHtml(STORE_CONFIG.logoUrl)}" alt="${escapeHtml(STORE_CONFIG.storeName)}" onerror="this.src='${FALLBACK_IMG}'">`;
-      renderCategories(); renderProducts(); updateCartUI();
+      renderCategories(); renderProducts(); updateCartUI(); renderHomeRows();
       syncWishBadge(); paintSortLabel(); restoreTheme(); setupInstall();
     }
 
@@ -842,6 +878,70 @@
         </div>`;
     }
 
+    /* ---------- home rows, computed from his real products and orders ---------- */
+    let bestIdsCache = null;
+    async function fetchBestSellerIds(limit){
+      if (bestIdsCache) return bestIdsCache;
+      try {
+        if (!sb || !sb.rpc) return null;
+        const { data, error } = await sb.rpc("top_sellers", { p_limit: limit });
+        if (error) return null;
+        bestIdsCache = (data || []).map(r => String(r.product_id));
+        return bestIdsCache;
+      } catch (e) { return null; }
+    }
+    function paintHomeGrid(el, list){
+      if (!el) return;
+      el.innerHTML = list.map(productCardHtml).join("");
+    }
+    async function renderHomeRows(){
+      const bestRow = document.getElementById("bestRow"), newRow = document.getElementById("newRow");
+      const bestGrid = document.getElementById("bestGrid"), newGrid = document.getElementById("newGrid");
+      if (!bestRow || !newRow || !bestGrid || !newGrid || !products.length) return;
+      const newest = products.slice()
+        .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+        .slice(0, 6);
+      if (newest.length){ paintHomeGrid(newGrid, newest); newRow.hidden = false; }
+      const ids = await fetchBestSellerIds(12);
+      let best = [];
+      if (ids && ids.length){
+        const seen = new Set();
+        best = ids.map(id => products.find(p => p.id === id))
+          .filter(p => p && !seen.has(p.id) && seen.add(p.id))
+          .slice(0, 6);
+      }
+      const title = document.getElementById("bestTitle"), sub = document.getElementById("bestSub");
+      if (best.length >= 1){
+        if (title) title.textContent = "الأكثر مبيعاً";
+        if (sub) sub.textContent = "المنتجات التي يطلبها الزبائن أكثر من غيرها";
+      } else {
+        /* no order history yet: still show a useful row, and say honestly what it is */
+        const fallback = products.slice()
+          .sort((a, b) => (Number(getStockInfo(b).count) || 0) - (Number(getStockInfo(a).count) || 0))
+          .slice(0, 6);
+        if (!fallback.length) return;
+        best = fallback;
+        if (title) title.textContent = "اختيارات المتجر";
+        if (sub) sub.textContent = "يبدأ ترتيب «الأكثر مبيعاً» تلقائياً مع أول الطلبات";
+      }
+      paintHomeGrid(bestGrid, best);
+      bestRow.hidden = false;
+    }
+    ["bestGrid", "newGrid"].forEach(gid => {
+      const el = document.getElementById(gid);
+      if (!el) return;
+      el.addEventListener("click", e => {
+        const card = e.target.closest(".card");
+        const id = card?.dataset.prodId;
+        if (!id) return;
+        if (e.target.closest("[data-wish]")) return toggleWish(id);
+        if (e.target.closest("[data-open-modal]")) return openProductModal(id);
+        if (e.target.closest("[data-wa-single]")) return orderSingleOnWhatsApp(id);
+        const stepBtn = e.target.closest(".step-btn");
+        if (stepBtn) return updateQty(id, Number(stepBtn.dataset.delta));
+      });
+    });
+
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
       if (!grid) return;
@@ -888,6 +988,7 @@
       if (s.tracked && n > s.count) { toast(`أقصى كمية متوفرة هي ${s.count}`, "err"); return; }
       if (n <= 0) delete cart[id]; else cart[id] = n;
       renderProducts(); updateCartUI();
+      if (typeof renderHomeRows === "function") renderHomeRows();
     }
 
     function updateCartUI() {

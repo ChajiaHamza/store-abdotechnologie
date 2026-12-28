@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>من نحن — Abdo Technologie</title>
+<meta name="description" content="Abdo Technologie — من نحن">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+    :root { --blue-electric:#0099ff; --blue-cyan:#00d2ff; --blue-royal:#0051ff; --brand-gradient:linear-gradient(135deg,#00c6ff 0%,#0066ff 55%,#0033cc 100%); --whatsapp:#25d366; --bg:#c8d7f0; --card:#dbe5f7; --text:#0b132b; --muted:#485773; --border:#a9bee3; --shadow:0 6px 20px rgba(0,81,255,0.08); --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Cairo',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:40px; }
+    .header { position:sticky; top:0; z-index:50; background:linear-gradient(180deg,#050b18 0%,#0a1530 100%); border-bottom:2px solid rgba(0,198,255,0.35); box-shadow:0 4px 20px rgba(0,153,255,0.18); padding:10px 12px; color:#fff; }
+    .header-inner { max-width:900px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .brand { display:flex; align-items:center; gap:9px; min-width:0; text-decoration:none; color:#fff; }
+    .brand-logo { width:64px; height:44px; border-radius:12px; background:#fff; padding:3px 5px; border:2px solid var(--blue-cyan); box-shadow:0 0 14px rgba(0,210,255,0.45); display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
+    .brand-logo img { width:100%; height:100%; object-fit:contain; display:block; }
+    .brand-text h1 { font-size:15px; font-weight:900; line-height:1.25; background:linear-gradient(90deg,#fff 0%,#66dcff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .brand-text p { font-size:9.5px; color:#93c5fd; }
+    .back-link { display:inline-flex; align-items:center; gap:6px; background:rgba(0,153,255,0.15); border:1px solid rgba(0,210,255,0.45); color:#fff; padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap; }
+    .container { max-width:900px; margin:0 auto; padding:16px 14px 8px; }
+    .draft { background:#fff6e0; border:1.5px dashed #d69e2e; color:#7a4b00; border-radius:var(--radius); padding:12px 14px; font-size:12.8px; font-weight:700; line-height:1.75; margin-bottom:14px; }
+    .draft b { display:block; font-size:13.5px; margin-bottom:2px; }
+    h1.page-title { font-size:20px; font-weight:900; margin:6px 0 6px; }
+    p.lead { font-size:13px; color:var(--muted); line-height:1.85; margin-bottom:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px; margin-bottom:12px; }
+    .card h2 { font-size:15px; font-weight:900; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+    .card h2 .ic { font-size:16px; }
+    .rows { display:grid; gap:8px; }
+    .row { display:grid; grid-template-columns:1fr; gap:3px; padding:9px 11px; background:rgba(255,255,255,0.55); border:1px solid var(--border); border-radius:12px; }
+    .row .k { font-size:12px; font-weight:900; color:var(--text); }
+    .row .v { font-size:12.5px; color:var(--muted); line-height:1.8; }
+    .ph { display:inline-block; border:1.5px dashed #d69e2e; background:#fff6e0; color:#7a4b00; border-radius:9px; padding:3px 8px; font-size:12px; font-weight:800; }
+    ol.steps { margin:2px 18px 0; display:grid; gap:6px; font-size:12.8px; color:var(--muted); line-height:1.8; }
+    .contact-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .btn { display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:12px; font-size:13px; font-weight:900; text-decoration:none; border:1px solid transparent; }
+    .btn-wa { background:var(--whatsapp); color:#04240f; }
+    .btn-tel { background:var(--brand-gradient); color:#fff; }
+    .foot { max-width:900px; margin:8px auto 0; padding:0 14px; }
+    .foot-links { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; font-size:12px; font-weight:800; }
+    .foot-links a { color:var(--muted); text-decoration:none; }
+    .foot-links a:hover { color:var(--blue-royal); }
+    .copyright { text-align:center; font-size:11.5px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo"><img src="https://i.ibb.co/5XRBk5RG/IMG-20261210-WA0049.jpg" alt="Abdo Technologie" onerror="this.style.display='none'"></span>
+        <span class="brand-text"><h1>Abdo Technologie</h1><p>Connecter • Sécuriser • Simplifier</p></span>
+      </a>
+      <a class="back-link" href="index.html">← رجوع إلى المتجر</a>
+    </div>
+  </header>
+  <main class="container">
+    <div class="draft">
+      <b>هذه الصفحة قيد الإعداد</b>
+      النصوص المعلّمة بـ<span class="ph">نص مؤقت</span> تنتظر تأكيد صاحب المتجر، والباقي معلومات المتجر الحقيقية (الهاتف، واتساب، والمدينة).
+    </div>
+    <h1 class="page-title">من نحن</h1>
+    <p class="lead">Abdo Technologie — Connecter • Sécuriser • Simplifier</p>
+
+    <section class="card">
+      <h2><span class="ic">🏪</span> المتجر</h2>
+      <div class="rows">
+        <div class="row"><span class="k">تعريف بالمتجر</span><span class="v"><span class="ph">[نص التعريف يُكتب هنا — بانتظار تأكيد صاحب المتجر]</span></span></div>
+        <div class="row"><span class="k">ماذا نبيع</span><span class="v"><span class="ph">[المنتجات والأقسام تُكتب هنا — بانتظار تأكيد صاحب المتجر]</span></span></div>
+        <div class="row"><span class="k">المدينة</span><span class="v">بني ملال، المغرب</span></div>
+        <div class="row"><span class="k">العنوان وساعات العمل</span><span class="v"><span class="ph">[يُكتب هنا — بانتظار تأكيد صاحب المتجر]</span></span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="ic">📞</span> تواصل معنا</h2>
+      <div class="rows">
+        <div class="row"><span class="k">الهاتف</span><span class="v" dir="ltr">0716138042</span></div>
+        <div class="row"><span class="k">واتساب</span><span class="v" dir="ltr">+212 716 138 042</span></div>
+      </div>
+      <div class="contact-row">
+        <a class="btn btn-wa" href="https://wa.me/212716138042" target="_blank" rel="noopener noreferrer">راسلنا على واتساب</a>
+        <a class="btn btn-tel" href="tel:0716138042">اتصل بنا</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="ic">🤝</span> كيف نعمل</h2>
+      <div class="rows">
+        <div class="row"><span class="k">الطلب</span><span class="v">تختار المنتجات في المتجر، تُدخل اسمك وهاتفك وعنوانك، وتُسجَّل الطلبية ويُفتح لك واتساب فيها الطلب كاملًا.</span></div>
+        <div class="row"><span class="k">التوصيل</span><span class="v"><span class="ph">[مدة وطريقة التوصيل تُكتب هنا — بانتظار تأكيد صاحب المتجر]</span></span></div>
+        <div class="row"><span class="k">الضمان والإرجاع</span><span class="v">تفاصيلهما في صفحة <a href="returns.html" style="color:var(--blue-royal);font-weight:900;">الضمان والإرجاع</a>.</span></div>
+      </div>
+    </section>
+
+  </main>
+  <div class="foot">
+    <div class="foot-links">
+      <a href="index.html">المتجر</a>
+      <a href="index.html#products">المنتجات</a>
+      <a href="returns.html">الضمان والإرجاع</a>
+      <a href="about.html">من نحن</a>
+    </div>
+    <p class="copyright">© <span id="yr">2026</span> Abdo Technologie — جميع الحقوق محفوظة</p>
+  </div>
+  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>

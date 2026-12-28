@@ -2454,7 +2454,7 @@ body{
       <div class="adm-foot">
         <button class="link-btn" id="exportBtn" type="button">
           <span data-icon="copy" aria-hidden="true"></span>
-          <span>تصدير نسخة احتياطية (منتجات وطلبات)</span>
+          <span>تصدير نسخة احتياطية كاملة</span>
         </button>
         <button class="link-btn" id="resetBtn" type="button">
           <span data-icon="refresh" aria-hidden="true"></span>
@@ -2473,7 +2473,7 @@ body{
       <div class="plist" id="custList" aria-live="polite"></div>
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
-        <span>هذه القائمة مبنية من الطلبات المحفوظة على هذا الجهاز، مجمّعة حسب رقم الهاتف. زر واتساب يفتح محادثة مع العميل من نفس الجهاز.</span>
+        <span>هذه القائمة مجمّعة حسب رقم الهاتف من طلبات المتجر المحفوظة في قاعدة البيانات، ومن المبيعات والديون المسجّلة على هذا الجهاز. زر واتساب يفتح محادثة مع العميل.</span>
       </p>
     </div>
 
@@ -2683,12 +2683,27 @@ body{
           <span class="set-ico" data-icon="bell" aria-hidden="true"></span>
           <div>
             <b>تنبيهات المخزون والطلبات</b>
-            <p>تنبيه صوتي واهتزاز عند وصول طلبية جديدة. يعمل ما دامت اللوحة مفتوحة على هذا الجهاز.</p>
+            <p>تنبيه صوتي واهتزاز عند وصول طلبية جديدة. يعمل ما دامت اللوحة مفتوحة على هذا الجهاز، ويبقى صامتًا إذا كان التبويب في الخلفية أو كان المفتاح موقوفًا.</p>
           </div>
         </div>
         <div class="set-row set-switch-row">
           <span class="set-switch-lbl" id="soundStateLbl">مُفعّل</span>
           <button type="button" class="switch" id="soundToggle" role="switch" aria-checked="true" aria-label="تنبيهات المخزون والطلبات"><span></span></button>
+        </div>
+      </div>
+
+      <div class="set-card" id="backupCard">
+        <div class="set-head">
+          <span class="set-ico" data-icon="download" aria-hidden="true"></span>
+          <div>
+            <b>نسخة احتياطية كاملة</b>
+            <p>ملف واحد ينزل على جهازك فيه كل ما تملكه: المنتجات، الطلبات، العملاء، رموز الخصم، والإعدادات. يكفي لحفظ نسخة عندك، أو لإعادة بناء المتجر من الصفر. ومعه زرّ ثانٍ ينزّل الطلبات وحدها في ملف CSV يُفتح في إكسل.</p>
+          </div>
+        </div>
+        <div class="set-row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn-primary btn-sm" id="backupJsonBtn">تنزيل النسخة الكاملة (JSON)</button>
+          <button type="button" class="btn-ghost btn-sm" id="backupCsvBtn">تنزيل الطلبات (CSV)</button>
+          <span id="backupNote" style="font-size:12px;color:var(--muted);font-weight:700;">لم تُنزّل نسخة من هذا الجهاز بعد.</span>
         </div>
       </div>
 
@@ -3853,9 +3868,17 @@ let period = "week";
 let soundOn = true;
 let seenCodes = null;
 
-/* new orders the owner has not looked at yet: they survive a reload */
+/* new orders the owner has not looked at yet.
+   The panel remembers the newest order he has actually seen (its database id),
+   in the store's own settings row, so the banner is tied to a real order and
+   stays dismissed after a reload, a new tab, or on another device. */
 const SEEN_KEY = "et3-orders-seen";
 const BASE_TITLE = document.title;
+let abdoDemoMode = false;  /* set by the Supabase block once it has run */
+let ABDO_SEEN = null;      /* highest order id the owner has seen; null = not known yet */
+let ordersReady = false;   /* a real snapshot of the orders table has landed */
+let lastMaxId = null;      /* newest order id in the previous snapshot */
+function orderId(o){ const n = Number(o && o._oid); return Number.isFinite(n) ? n : 0; }
 function readSeen(){
   const raw = readLS(SEEN_KEY, []);
   return new Set(Array.isArray(raw) ? raw.map(String) : []);
@@ -3864,10 +3887,20 @@ function saveSeen(set){
   try { writeLS(SEEN_KEY, [...set].slice(-400)); } catch {}
 }
 function unseenOrders(){
+  if (!abdoDemoMode && ABDO_SEEN !== null){
+    return orders.filter(o => stKey(o) === "new" && orderId(o) > ABDO_SEEN);
+  }
   const seen = readSeen();
   return orders.filter(o => stKey(o) === "new" && !seen.has(String(o.code)));
 }
 function markOrdersSeen(){
+  if (!abdoDemoMode && ordersReady){
+    const maxId = orders.reduce((m, o) => Math.max(m, orderId(o)), ABDO_SEEN || 0);
+    if (maxId === ABDO_SEEN) return;
+    ABDO_SEEN = maxId;
+    if (typeof abdoSaveSeen === "function") abdoSaveSeen(maxId);
+    return;
+  }
   const seen = readSeen();
   orders.filter(o => stKey(o) === "new").forEach(o => seen.add(String(o.code)));
   saveSeen(seen);
@@ -4358,23 +4391,38 @@ function alertNew(count){
     : (count === 2 ? "وصلت طلبتان جديدتان"
       : (count <= 10 ? `وصلت ${count} طلبات جديدة` : `وصلت ${count} طلبًا جديدًا`));
   bar.hidden = false;
-  playChime();
-  try { if (navigator.vibrate) navigator.vibrate([220, 90, 220]); } catch {}
+  /* quiet unless he is actually looking at the panel */
+  if (!document.hidden){
+    playChime();
+    try { if (navigator.vibrate) navigator.vibrate([220, 90, 220]); } catch {}
+  }
   clearTimeout(alertT);
   alertT = setTimeout(() => { bar.hidden = true; }, 8000);
 }
 
-function pollOrders(){
+async function pollOrders(){
+  if (!abdoDemoMode && typeof abdoLoadOrders === "function"){
+    try { await abdoLoadOrders(); } catch (e) {}
+  }
   const list = loadOrders();
-  const codes = list.map(o => o.code);
-  if (seenCodes === null){ seenCodes = new Set(codes); orders = list; return; }
-  const fresh = codes.filter(c => !seenCodes.has(c));
-  if (!fresh.length){
-    if (list.length !== orders.length) orders = list;
+  const maxId = list.reduce((m, o) => Math.max(m, orderId(o)), 0);
+  const wasReady = ordersReady;
+  orders = list;
+  seenCodes = new Set(list.map(o => o.code));
+  ordersReady = true;
+  if (!wasReady){
+    /* first real snapshot: never announce what was already there before he
+       opened the panel, only what he has not seen yet */
+    lastMaxId = maxId;
+    renderBadges();
+    renderAll();
+    const unseen = unseenOrders().length;
+    if (unseen > 0) alertNew(unseen);
     return;
   }
-  codes.forEach(c => seenCodes.add(c));
-  orders = list;
+  const fresh = list.filter(o => orderId(o) > lastMaxId);
+  lastMaxId = Math.max(lastMaxId, maxId);
+  if (!fresh.length){ renderBadges(); return; }
   renderAll();
   alertNew(fresh.length);
 }
@@ -4387,6 +4435,8 @@ function unlock(){
   products = currentProducts();
   orders = loadOrders();
   seenCodes = new Set(orders.map(o => o.code));
+  ordersReady = false;
+  lastMaxId = null;
   renderSoundBtn();
   renderBadges();
   let savedTab = "stats";
@@ -4960,33 +5010,108 @@ function restock(id, add){
   setStock(id, next, `${p.name}: المخزون الآن ${next}`);
 }
 
-/* ---------------- backup export ---------------- */
-function exportBackup(){
-  const pad = n => String(n).padStart(2, "0");
-  const d = new Date();
-  const data = {
+/* ---------------- full backup: everything the shop owns, one press ---------------- */
+const BACKUP_KEY = "et3-backup-last";
+function backupStamp(){
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+function downloadText(name, text, type){
+  const url = URL.createObjectURL(new Blob([text], { type: type || "application/json;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function paintBackupNote(){
+  const el = $("#backupNote");
+  if (!el) return;
+  const last = readLS(BACKUP_KEY, null);
+  if (!last || !last.at){ el.textContent = "لم تُنزّل نسخة من هذا الجهاز بعد."; return; }
+  const d = new Date(last.at), p = n => String(n).padStart(2, "0");
+  el.textContent = `آخر نسخة نُزّلت من هذا الجهاز: ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+async function collectBackup(){
+  const out = {
     store: "Abdo Technologie",
     kind: "backup",
     exportedAt: new Date().toISOString(),
-    products: products,
-    orders: orders
+    where: "لوحة تحكم المتجر",
+    products: [], orders: [], customers: [], discount_codes: [], store_settings: {},
+    sales_local: [], installments_local: []
   };
-  let url = "";
-  try {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `abdo-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    toast(`صُدّرت نسخة احتياطية: ${products.length} منتجًا و${orders.length} طلبًا.`);
-  } catch (err) {
-    toast("تعذّر إنشاء ملف النسخة الاحتياطية.");
-    return;
+  if (!abdoDemoMode && sb){
+    const [pr, or, dc, st] = await Promise.all([
+      sb.from("products").select("*").order("id"),
+      sb.from("orders").select("*").order("id"),
+      sb.from("discount_codes").select("*").order("code"),
+      sb.from("store_settings").select("*").eq("id", 1)
+    ]);
+    out.products = pr.data || [];
+    out.orders = or.data || [];
+    out.discount_codes = dc.data || [];
+    out.store_settings = (st.data || [])[0] || {};
+  } else {
+    out.products = currentProducts();
+    out.orders = loadOrders();
+    out.discount_codes = readCodes();
+    out.store_settings = readStoreSettings();
   }
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  if (typeof customerRows === "function") out.customers = customerRows();
+  if (typeof readSales === "function") out.sales_local = readSales();
+  if (typeof readInstallments === "function") out.installments_local = readInstallments();
+  out.counts = {
+    products: out.products.length,
+    orders: out.orders.length,
+    customers: out.customers.length,
+    discount_codes: out.discount_codes.length,
+    sales_local: out.sales_local.length,
+    installments_local: out.installments_local.length
+  };
+  return out;
+}
+function ordersCsv(rows){
+  const head = ["order_code", "created_at", "customer_name", "customer_phone", "customer_city", "customer_note", "items", "total", "status"];
+  const esc = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+  const lines = [head.join(",")];
+  rows.forEach(o => lines.push([
+    o.order_code || o.code || "",
+    o.created_at || "",
+    o.customer_name || o.name || "",
+    o.customer_phone || o.phone || "",
+    o.customer_city || o.city || "",
+    o.customer_note || o.note || "",
+    (o.items || []).map(i => `${i.qty || 1}x ${i.name || ""}`).join(" | "),
+    o.total,
+    o.status
+  ].map(esc).join(",")));
+  return "\ufeff" + lines.join("\r\n");
+}
+async function exportBackup(){
+  toast("جارٍ تجهيز النسخة الكاملة…");
+  try {
+    const data = await collectBackup();
+    downloadText(`abdo-backup-${backupStamp()}.json`, JSON.stringify(data, null, 2));
+    try { writeLS(BACKUP_KEY, { at: Date.now(), kind: "json", counts: data.counts }); } catch {}
+    paintBackupNote();
+    toast(`نزلت النسخة الكاملة: ${data.counts.products} منتج، ${data.counts.orders} طلبية، ${data.counts.customers} عميل، ${data.counts.discount_codes} رمز خصم.`);
+  } catch (err) {
+    console.error(err);
+    toast("تعذّر تجهيز النسخة. تحقّق من الاتصال وأعد المحاولة.", "err");
+  }
+}
+async function exportOrdersCsv(){
+  toast("جارٍ تجهيز ملف الطلبات…");
+  try {
+    const data = await collectBackup();
+    downloadText(`abdo-orders-${backupStamp()}.csv`, ordersCsv(data.orders), "text/csv;charset=utf-8");
+    try { writeLS(BACKUP_KEY, { at: Date.now(), kind: "csv", counts: data.counts }); } catch {}
+    paintBackupNote();
+    toast(`نزل ملف الطلبات: ${data.counts.orders} طلبية.`);
+  } catch (err) {
+    console.error(err);
+    toast("تعذّر تجهيز ملف الطلبات. أعد المحاولة.", "err");
+  }
 }
 
 /* ---------------- order actions ---------------- */
@@ -5058,7 +5183,7 @@ function wire(){
     try { writeLS(SOUND_KEY, soundOn); } catch {}
     if (soundOn) unlockAudio();
     renderSoundBtn();
-    toast(soundOn ? "تنبيهات المخزون مُفعّلة." : "تنبيهات المخزون موقوفة.");
+    toast(soundOn ? "تنبيهات الطلبات مُفعّلة." : "تنبيهات الطلبات موقوفة.");
   });
 
   $("#alertBar").addEventListener("click", () => {
@@ -5276,6 +5401,9 @@ function wire(){
   });
 
   $("#exportBtn").addEventListener("click", exportBackup);
+  const _bj = $("#backupJsonBtn"); if (_bj) _bj.addEventListener("click", exportBackup);
+  const _bc = $("#backupCsvBtn"); if (_bc) _bc.addEventListener("click", exportOrdersCsv);
+  paintBackupNote();
 
   $("#confirm").addEventListener("click", e => {
     if (e.target.closest("#cYes")){ answerConfirm(true); return; }
@@ -5456,7 +5584,7 @@ function renderCustomers(){
   const cnt = $("#custCount");
   if (cnt) cnt.textContent = all.length === 0 ? "لا يوجد عملاء بعد" : countOf(all.length, "عميل واحد", "عميلان", "عملاء", "عميلًا");
   if (!list.length){
-    box.innerHTML = `<div class="adm-empty">${ico("user")}<b>${all.length ? "لا يوجد عميل بهذا الوصف" : "لا يوجد عملاء بعد"}</b><p>${all.length ? "جرّب اسمًا أو رقمًا آخر." : "كل طلبية تُنشأ من المتجر، وكل بيع في المحل، وكل دين على هذا الجهاز يضيف عميلًا هنا."}</p></div>`;
+    box.innerHTML = `<div class="adm-empty">${ico("user")}<b>${all.length ? "لا يوجد عميل بهذا الوصف" : "لا يوجد عملاء بعد"}</b><p>${all.length ? "جرّب اسمًا أو رقمًا آخر." : "كل طلبية من المتجر، وكل بيع في المحل، وكل دين مسجّل هنا يضيف عميلًا إلى القائمة."}</p></div>`;
     paintIcons(box);
     return;
   }
@@ -9428,6 +9556,7 @@ actWire();
    allows - deleting an order.
    ============================================================ */
 const ABDO_DEMO = false;
+abdoDemoMode = ABDO_DEMO;
 const ABDO_URL = "https://dwtiwjzzotcvztzawzhm.supabase.co";
 const ABDO_KEY = "sb_publishable_qe5EtEKODt-jVwCEoN4R0A_Lzn95306";
 const ABDO_EXTRA_KEY = "abdo-product-extra";
@@ -9613,6 +9742,11 @@ deleteOrder = async function(code){
    see a closed shop and a customer could never use a code. They now live in
    Abdo's Supabase, next to the products and orders. */
 let ABDO_SETTINGS = { shipFree: (typeof SHIP_FREE_DEFAULT === "number" ? SHIP_FREE_DEFAULT : 0), closed: false };
+async function abdoSaveSeen(id){
+  if (!sb || ABDO_DEMO) return;
+  try { await sb.from("store_settings").update({ orders_seen_id: id }).eq("id", 1); }
+  catch (e) { console.error("seen", e); }
+}
 let ABDO_CODES = [];
 
 async function abdoLoadSettings(){
@@ -9620,7 +9754,13 @@ async function abdoLoadSettings(){
   const { data, error } = await sb.from("store_settings").select("*").eq("id", 1);
   if (error){ console.error("settings", error); return; }
   const row = (data || [])[0];
-  if (row) ABDO_SETTINGS = { shipFree: Number(row.free_ship) || 0, closed: row.closed === true };
+  if (row){
+    ABDO_SETTINGS = { shipFree: Number(row.free_ship) || 0, closed: row.closed === true };
+    if (row.orders_seen_id !== undefined && row.orders_seen_id !== null){
+      ABDO_SEEN = Number(row.orders_seen_id) || 0;
+      if (typeof renderBadges === "function") renderBadges();
+    }
+  }
   if (typeof paintStoreOpen === "function") paintStoreOpen();
   if (typeof renderAll === "function") renderAll();
 }
@@ -9774,7 +9914,7 @@ try { if (typeof renderGate === "function") renderGate(); } catch (e) {}
   unlock = function(){
     _unlock();
     if (!ABDO_DEMO){
-      abdoLoadProducts().then(abdoLoadOrders);
+      abdoLoadProducts().then(abdoLoadOrders).then(() => pollOrders());
       abdoLoadSettings();
       abdoLoadCodes();
     }
