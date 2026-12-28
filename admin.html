@@ -2363,7 +2363,7 @@ body{
 
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
-        <span>الطلبات والتعديلات تُحفظ على هذا الجهاز وحده. النسخة الحقيقية تحفظ في قاعدة بيانات وتظهر لكل الأجهزة.</span>
+        <span>الطلبات والمنتجات محفوظة في قاعدة بيانات المتجر وتظهر على كل الأجهزة. المبيعات والديون تبقى على الجهاز الذي سُجّلت فيه.</span>
       </p>
     </div>
 
@@ -2511,7 +2511,7 @@ body{
       <div class="plist" id="codeList" aria-live="polite"></div>
       <p class="adm-note">
         <span data-icon="info" aria-hidden="true"></span>
-        <span>الرموز تُحفظ على هذا الجهاز، ويقرأها المتجر من نفس المتصفح. الرمز الموقوف لا يُقبل في السلة.</span>
+        <span>الرموز تُحفظ في قاعدة بيانات المتجر، فيستعملها الزبون من أي جهاز. الرمز الموقوف لا يُقبل في السلة.</span>
       </p>
     </div>
 
@@ -6005,7 +6005,7 @@ function plusWire(){
     const del = e.target.closest("[data-delcode]");
     if (del){
       const code = del.getAttribute("data-delcode");
-      const ok = await askConfirm("حذف رمز", `سيُحذف الرمز ${code} من هذا الجهاز.`, "حذف الرمز");
+      const ok = await askConfirm("حذف رمز", `سيُحذف الرمز ${code} من المتجر، ولن يعمل عند الزبائن.`, "حذف الرمز");
       if (!ok) return;
       if (!saveCodes(readCodes().filter(c => c.code !== code))) return;
       renderCodes(); renderBadges();
@@ -9608,13 +9608,96 @@ deleteOrder = async function(code){
   toast("لا يمكن حذف الطلبية. استعمل «إلغاء الطلبية» لتبقى في القائمة بحالة ملغاة.");
 };
 
+/* ---- store settings and discount codes: shared in the database ----
+   The panel used to keep both in this browser, so the storefront could never
+   see a closed shop and a customer could never use a code. They now live in
+   Abdo's Supabase, next to the products and orders. */
+let ABDO_SETTINGS = { shipFree: (typeof SHIP_FREE_DEFAULT === "number" ? SHIP_FREE_DEFAULT : 0), closed: false };
+let ABDO_CODES = [];
+
+async function abdoLoadSettings(){
+  if (!sb) return;
+  const { data, error } = await sb.from("store_settings").select("*").eq("id", 1);
+  if (error){ console.error("settings", error); return; }
+  const row = (data || [])[0];
+  if (row) ABDO_SETTINGS = { shipFree: Number(row.free_ship) || 0, closed: row.closed === true };
+  if (typeof paintStoreOpen === "function") paintStoreOpen();
+  if (typeof renderAll === "function") renderAll();
+}
+
+async function abdoLoadCodes(){
+  if (!sb) return;
+  const { data, error } = await sb.from("discount_codes").select("*").order("code");
+  if (error){ console.error("codes", error); return; }
+  ABDO_CODES = (data || []).map(r => ({
+    code: String(r.code || "").toUpperCase(),
+    type: r.type === "amount" ? "amount" : "percent",
+    value: Number(r.value) || 0,
+    min: Number(r.min_total) || 0,
+    on: r.active !== false
+  }));
+  if (typeof renderCodes === "function") renderCodes();
+}
+
+async function abdoSyncCodes(list){
+  if (!sb) return;
+  try {
+    const { data } = await sb.from("discount_codes").select("code");
+    const have = new Set((data || []).map(r => String(r.code)));
+    const want = new Set(list.map(c => c.code));
+    for (const c of list){
+      const row = { code: c.code, type: c.type, value: c.value, min_total: c.min, active: c.on !== false };
+      const res = have.has(c.code)
+        ? await sb.from("discount_codes").update(row).eq("code", c.code)
+        : await sb.from("discount_codes").insert(row);
+      if (res.error) return abdoFail("codes", res.error);
+    }
+    for (const code of have){
+      if (want.has(code)) continue;
+      const res = await sb.from("discount_codes").delete().eq("code", code);
+      if (res.error) return abdoFail("codes", res.error);
+    }
+    await abdoLoadCodes();
+    return true;
+  } catch (e){ return abdoFail("codes", e); }
+}
+
+if (!ABDO_DEMO){
+  readStoreSettings = function(){
+    return { shipFree: Number(ABDO_SETTINGS.shipFree) || 0, closed: ABDO_SETTINGS.closed === true };
+  };
+  saveStoreSettings = function(next){
+    ABDO_SETTINGS = Object.assign({}, ABDO_SETTINGS, next || {});
+    if (sb){
+      sb.from("store_settings")
+        .update({ closed: ABDO_SETTINGS.closed === true, free_ship: Number(ABDO_SETTINGS.shipFree) || 0, updated_at: new Date().toISOString() })
+        .eq("id", 1)
+        .then(res => { if (res && res.error) toast("تعذّر حفظ إعداد المتجر: " + (res.error.message || "")); });
+    }
+    return true;
+  };
+  readCodes = function(){ return ABDO_CODES.map(c => Object.assign({}, c)); };
+  saveCodes = function(list){
+    ABDO_CODES = (Array.isArray(list) ? list : []).map(c => Object.assign({}, c));
+    abdoSyncCodes(ABDO_CODES);
+    return true;
+  };
+}
+
 /* ---- the gate: Abdo's Supabase account instead of a browser account ---- */
 const abdoOwner = (email) => ({
   id: "owner", name: "المالك", email: email || "",
   owner: true, tabs: ALL_TABS.slice(), caps: Object.assign({}, ALL_CAPS), on: true
 });
 
+let abdoSessionEmail = "";   /* who the stored Supabase session says we are */
+let abdoRestoring = true;    /* true until that session has been read at boot */
+
 if (!ABDO_DEMO){
+  /* the panel's browser account list is empty on the real build, so the
+     signed-in Supabase user is the owner and nothing else. Without this the
+     panel resolved "owner" against an empty list and locked itself. */
+  me = function(){ return abdoSessionEmail ? abdoOwner(abdoSessionEmail) : GUEST; };
   gateNeedsSetup = function(){ return false; };
   gateSubmit = async function(){
     if (!sb) return gateError("تعذّر تحميل الاتصال بقاعدة البيانات. تحقّق من الاتصال ثم أعد المحاولة.");
@@ -9624,11 +9707,15 @@ if (!ABDO_DEMO){
     if (!pass) return gateError("اكتب كلمة المرور.", "#authPass");
     const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
     if (error) return gateError("تعذّر الدخول: " + (error.message || "تحقّق من البريد وكلمة المرور."));
+    abdoSessionEmail = email;
     rememberUser(abdoOwner(email));
+    try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
     if (typeof logAccess === "function") logAccess(me(), "in");
     toast("مرحبًا. جارٍ تحميل المتجر…");
     await abdoLoadProducts();
     await abdoLoadOrders();
+    await abdoLoadSettings();
+    await abdoLoadCodes();
     return true;
   };
   /* the panel must not offer to create a browser account on the real build */
@@ -9661,6 +9748,9 @@ if (ABDO_DEMO){
    closed cleanly and every tab is shown, so the bar can never collapse to an
    empty strip. Called after boot and after every unlock. */
 function abdoSafeTabs(){
+  /* a refresh restores the Supabase session asynchronously: judging the user
+     before that lands would lock a perfectly valid session */
+  if (abdoRestoring) return false;
   let u = null;
   try { u = (typeof me === "function") ? me() : null; } catch (e) {}
   const usable = !!(u && (u.owner || (Array.isArray(u.tabs) && u.tabs.length)));
@@ -9685,17 +9775,55 @@ try { if (typeof renderGate === "function") renderGate(); } catch (e) {}
     _unlock();
     if (!ABDO_DEMO){
       abdoLoadProducts().then(abdoLoadOrders);
+      abdoLoadSettings();
+      abdoLoadCodes();
     }
     abdoSafeTabs();
   };
 })();
 
-/* first paint: the demo always opens; the real build opens on its gate */
+/* signing out has to end the Supabase session as well: otherwise the next
+   load restores it and walks straight past the gate */
+$("#signOutBtn")?.addEventListener("click", function(){
+  abdoSessionEmail = "";
+  if (sb && sb.auth && sb.auth.signOut) sb.auth.signOut().catch(function(){});
+});
+
+/* first paint: the demo always opens; the real build waits for the stored
+   Supabase session, so a refresh never throws a signed-in owner back to the gate */
 if (ABDO_DEMO){
+  abdoRestoring = false;
   try { rememberUser(abdoOwner("demo@abdo.ma")); } catch (e) {}
   if ($("#panel") && $("#panel").hidden){ try { unlock(); } catch (e) {} }
+  abdoSafeTabs();
+} else if (sb){
+  (async function(){
+    let session = null;
+    try { const res = await sb.auth.getSession(); session = res && res.data ? res.data.session : null; } catch (e) {}
+    const email = session && session.user ? (session.user.email || "") : "";
+    if (email){
+      abdoSessionEmail = email;
+      rememberUser(abdoOwner(email));
+      try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
+    }
+    abdoRestoring = false;
+    if (email){ unlock(); } else { lock(); }
+    /* the session can change under us: a sign-out, or a token that refreshes */
+    sb.auth.onAuthStateChange(function(ev, s){
+      if (s && s.user && s.user.email){
+        abdoSessionEmail = s.user.email;
+        rememberUser(abdoOwner(s.user.email));
+        try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
+        if ($("#panel") && $("#panel").hidden) unlock();
+      } else if (ev === "SIGNED_OUT"){
+        abdoSessionEmail = "";
+      }
+    });
+  })();
+} else {
+  abdoRestoring = false;
+  lock();
 }
-abdoSafeTabs();
 
 </script>
 </body>

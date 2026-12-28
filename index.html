@@ -382,6 +382,9 @@
   </section>
 
   <main class="container" id="main">
+    <div id="closedBar" style="display:none;background:#7f1d1d;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;">
+      المتجر مغلق مؤقتًا · لا تُستقبل طلبات جديدة الآن
+    </div>
     <div class="install-bar" id="installBar">
       <div>
         <p>ثبّت المتجر على هاتفك</p>
@@ -496,6 +499,14 @@
       <div id="checkoutFormStep">
         <div class="modal-header"><h3>الطلبية</h3><button class="modal-close" onclick="closeModal('checkoutModal')">&times;</button></div>
         <div class="order-summary-list" id="orderSummaryList"></div>
+        <div class="form-group" id="couponGroup">
+          <label>رمز الخصم (اختياري)</label>
+          <div style="display:flex;gap:8px;align-items:stretch;">
+            <input type="text" id="couponCode" placeholder="مثال: ABDO10" style="direction:ltr;text-align:right;flex:1;" autocomplete="off" />
+            <button type="button" id="applyCouponBtn" style="flex:none;padding:0 18px;border:none;border-radius:12px;background:var(--blue,#0a84ff);color:#fff;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;">تطبيق</button>
+          </div>
+          <p id="couponMsg" style="font-size:12.5px;margin:7px 2px 0;display:none;"></p>
+        </div>
         <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="custName" placeholder="أدخل اسمك الكامل" /></div>
         <div class="form-group"><label>رقم الهاتف (واتساب) *</label><input type="tel" id="custPhone" placeholder="مثال: 0612345678" style="direction:ltr;text-align:right;" /></div>
         <div class="form-group"><label>المدينة *</label><input type="text" id="custCity" placeholder="مثال: بني ملال" /></div>
@@ -710,6 +721,29 @@
         }
       }
       cleanNode(doc.body); return doc.body.innerHTML;
+    }
+
+    /* ---------- the shop can be closed from the panel ---------- */
+    let storeClosed = false;
+    async function loadStoreState() {
+      try {
+        const r = await fetch(SUPABASE_URL + "/rest/v1/store_settings?select=closed&id=eq.1", { headers: SB_HEADERS, cache: "no-store" });
+        const rows = await r.json();
+        storeClosed = Array.isArray(rows) && rows[0] ? rows[0].closed === true : false;
+      } catch (e) { storeClosed = false; }
+      applyStoreState();
+      return storeClosed;
+    }
+    function applyStoreState() {
+      const bar = document.getElementById("closedBar");
+      if (bar) bar.style.display = storeClosed ? "block" : "none";
+      const btn = document.getElementById("submitOrderBtn");
+      if (btn) {
+        btn.disabled = storeClosed;
+        btn.textContent = storeClosed ? "المتجر مغلق مؤقتًا" : "تأكيد وإرسال الطلب";
+      }
+      const cg = document.getElementById("couponGroup");
+      if (cg) cg.style.display = storeClosed ? "none" : "";
     }
 
     async function loadProducts() {
@@ -1092,18 +1126,66 @@
       document.getElementById("productModal").classList.add("open"); syncBodyScrollLock();
     }
 
-    function openCheckout() {
-      let total = 0, html = "";
+    let appliedCoupon = null;   /* { code, discount } once a code is accepted */
+
+    function cartSubtotal() {
+      let total = 0;
       for (const [id, qty] of Object.entries(cart)) {
         const p = products.find(i => i.id === id); if (!p) continue;
-        const sub = Number(p.price) * qty; total += sub;
-        html += `<div class="order-summary-item"><span>${escapeHtml(p.name)} × ${escapeHtml(qty)}</span><strong>${escapeHtml(sub)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
+        total += Number(p.price) * qty;
       }
+      return total;
+    }
+    function renderCheckoutSummary() {
+      const sub = cartSubtotal();
+      let html = "";
+      for (const [id, qty] of Object.entries(cart)) {
+        const p = products.find(i => i.id === id); if (!p) continue;
+        const line = Number(p.price) * qty;
+        html += `<div class="order-summary-item"><span>${escapeHtml(p.name)} × ${escapeHtml(qty)}</span><strong>${escapeHtml(line)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
+      }
+      if (appliedCoupon && appliedCoupon.discount > 0) {
+        html += `<div class="order-summary-item" style="color:#16a34a;"><span>خصم ${escapeHtml(appliedCoupon.code)}</span><strong>− ${escapeHtml(appliedCoupon.discount)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
+      }
+      const total = Math.max(0, sub - (appliedCoupon ? appliedCoupon.discount : 0));
       html += `<div class="order-summary-item" style="margin-top:6px;font-size:15px;"><strong>المجموع الكلي</strong><strong>${escapeHtml(total)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`;
       document.getElementById("orderSummaryList").innerHTML = html;
+    }
+    function couponNote(msg, ok) {
+      const el = document.getElementById("couponMsg");
+      if (!el) return;
+      el.style.display = msg ? "block" : "none";
+      el.style.color = ok ? "#16a34a" : "#ef4444";
+      el.textContent = msg || "";
+    }
+    async function applyCoupon() {
+      const input = document.getElementById("couponCode");
+      const code = (input.value || "").trim().toUpperCase();
+      if (!code) { appliedCoupon = null; couponNote("", true); renderCheckoutSummary(); return; }
+      const sub = cartSubtotal();
+      const { data, error } = await sb.rpc("check_code", { p_code: code, p_total: sub });
+      if (error) { appliedCoupon = null; couponNote("تعذّر التحقق من الرمز الآن، حاول مرة أخرى.", false); renderCheckoutSummary(); return; }
+      const res = data && typeof data === "object" ? data : null;
+      if (!res || !res.ok) {
+        appliedCoupon = null;
+        couponNote((res && res.message) || "الرمز غير صحيح أو غير مفعّل", false);
+        renderCheckoutSummary();
+        return;
+      }
+      appliedCoupon = { code: res.code || code, discount: Math.max(0, Number(res.discount) || 0) };
+      couponNote(`تم تطبيق الرمز: خصم ${appliedCoupon.discount} ${STORE_CONFIG.currency}`, true);
+      renderCheckoutSummary();
+    }
+    function openCheckout() {
+      appliedCoupon = null;
+      couponNote("", true);
+      const input = document.getElementById("couponCode");
+      if (input) input.value = "";
+      renderCheckoutSummary();
       document.getElementById("checkoutFormStep").style.display = "block";
       document.getElementById("checkoutSuccessStep").style.display = "none";
       document.getElementById("checkoutModal").classList.add("open"); syncBodyScrollLock();
+      loadStoreState();
     }
 
     function saveOrderLocally(code, phone) {
@@ -1222,6 +1304,10 @@
     document.getElementById("openTrackBtn").addEventListener("click", openTrackModal);
     document.getElementById("doTrackBtn").addEventListener("click", runTrackOrder);
 
+    document.getElementById("applyCouponBtn").addEventListener("click", applyCoupon);
+    document.getElementById("couponCode").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } });
+    loadStoreState();
+
     document.getElementById("submitOrderBtn").addEventListener("click", async () => {
       const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
       const city = document.getElementById("custCity").value.trim(), address = document.getElementById("custAddress").value.trim(), note = document.getElementById("custNote").value.trim();
@@ -1229,6 +1315,11 @@
       if (!phone || phone.replace(/\D/g,"").length < 8) return toast("يرجى إدخال رقم هاتف صحيح", "err");
       if (!city) return toast("يرجى إدخال المدينة", "err");
       if (!address) return toast("يرجى إدخال العنوان (الحي / المنطقة)", "err");
+
+      /* the shop can be closed while this page is open: ask the store, not a cache */
+      if (await loadStoreState()) {
+        return toast("المتجر مغلق مؤقتًا: لا تُستقبل طلبات جديدة الآن.", "err");
+      }
 
       let total = 0, itemsArr = [], itemsText = "";
       for (const [id, qty] of Object.entries(cart)) {
@@ -1243,19 +1334,33 @@
       }
       if (!itemsArr.length) return;
       const loc = [city ? `المدينة: ${city}` : "", address ? `العنوان/الحي: ${address}` : ""].filter(Boolean).join(" | ");
+      const discount = appliedCoupon ? Math.max(0, Number(appliedCoupon.discount) || 0) : 0;
+      const payable = Math.max(0, total - discount);
+      const fullNote = appliedCoupon
+        ? [note, `رمز الخصم: ${appliedCoupon.code} (−${discount} ${STORE_CONFIG.currency})`].filter(Boolean).join(" | ")
+        : note;
       const btn = document.getElementById("submitOrderBtn"); btn.disabled = true; btn.textContent = "جاري إرسال الطلب...";
 
       try {
-        const { data: orderCode, error } = await sb.rpc("submit_order", { p_name:name, p_phone:phone, p_city:loc, p_note:note, p_items:itemsArr, p_total:total });
+        const { data: orderCode, error } = await sb.rpc("submit_order", { p_name:name, p_phone:phone, p_city:loc, p_note:fullNote, p_items:itemsArr, p_total:payable });
         if (error) throw error;
         try { localStorage.setItem("abdo_customer_name", name); } catch {}
         saveOrderLocally(orderCode, phone);
         document.getElementById("confirmedOrderCode").textContent = orderCode;
-        lastOrderWaMsg = `⚡ *تسريع الطلبية*\n\nالسلام عليكم، أرجو تسريع طلبي من فضلكم:\n\n• رقم الطلب: *${orderCode}*\n• الاسم: *${name}*\n• الهاتف: *${phone}*${city ? `\n• المدينة: ${city}` : ""}${address ? `\n• العنوان/الحي: ${address}` : ""}\n\n${itemsText.trim()}\n\n*المجموع: ${total} ${STORE_CONFIG.currency}*\n\nشكراً 🙏`;
+        lastOrderWaMsg = `⚡ *تسريع الطلبية*\n\nالسلام عليكم، أرجو تسريع طلبي من فضلكم:\n\n• رقم الطلب: *${orderCode}*\n• الاسم: *${name}*\n• الهاتف: *${phone}*${city ? `\n• المدينة: ${city}` : ""}${address ? `\n• العنوان/الحي: ${address}` : ""}${appliedCoupon ? `\n• رمز الخصم: ${appliedCoupon.code}` : ""}\n\n${itemsText.trim()}\n\n*المجموع: ${payable} ${STORE_CONFIG.currency}*\n\nشكراً 🙏`;
         cart = {}; renderProducts(); updateCartUI();
         document.getElementById("checkoutFormStep").style.display = "none";
         document.getElementById("checkoutSuccessStep").style.display = "block";
-      } catch (err) { console.error(err); toast("وقع خطأ أثناء إرسال الطلب، حاول مرة أخرى.", "err"); }
+      } catch (err) {
+        console.error(err);
+        const msg = String((err && (err.message || err.error_description)) || "");
+        if (msg.indexOf("مغلق") >= 0) {
+          storeClosed = true; applyStoreState();
+          toast("المتجر مغلق مؤقتًا: لا تُستقبل طلبات جديدة الآن.", "err");
+        } else {
+          toast("وقع خطأ أثناء إرسال الطلب، حاول مرة أخرى.", "err");
+        }
+      }
       finally { btn.disabled = false; btn.textContent = "تأكيد وإرسال الطلب"; }
     });
 
