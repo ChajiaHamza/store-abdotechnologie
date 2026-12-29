@@ -2692,6 +2692,45 @@ body{
         </div>
       </div>
 
+      <div class="set-card" id="setLocationCard">
+        <div class="set-head">
+          <span class="set-ico" data-icon="pin" aria-hidden="true"></span>
+          <div>
+            <b>الموقع والخريطة</b>
+            <p>الرابط الذي يفتحه زر «افتح في خرائط جوجل»، والإحداثيات التي تُبنى عليها الخريطة في صفحة المتجر. إن مُسحت الإحداثيات يُستعمل العنوان بدلًا منها.</p>
+          </div>
+        </div>
+        <div class="set-row" style="display:grid;gap:10px">
+          <div class="fld">
+            <label for="setMapLink">رابط خرائط جوجل</label>
+            <input id="setMapLink" type="url" dir="ltr" inputmode="url" placeholder="https://maps.app.goo.gl/...">
+          </div>
+          <div class="set-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="fld">
+              <label for="setMapLat">خط العرض</label>
+              <input id="setMapLat" type="text" dir="ltr" inputmode="decimal" placeholder="32.3587148">
+            </div>
+            <div class="fld">
+              <label for="setMapLng">خط الطول</label>
+              <input id="setMapLng" type="text" dir="ltr" inputmode="decimal" placeholder="-6.2944137">
+            </div>
+          </div>
+          <div class="fld">
+            <label for="setMapAddress">العنوان (بديل عن الإحداثيات)</label>
+            <input id="setMapAddress" type="text" placeholder="أدوز، المغرب">
+          </div>
+          <div class="fld">
+            <label for="setHours">ساعات العمل</label>
+            <input id="setHours" type="text" placeholder="مفتوح 24 ساعة، ستة أيام في الأسبوع · الجمعة مغلق">
+          </div>
+          <div class="fld">
+            <label for="setDelivery">التوصيل</label>
+            <input id="setDelivery" type="text" placeholder="بين 2 و3 أيام، ولا يُحتسب يوم الأحد">
+          </div>
+          <div><button class="btn btn-primary" type="button" id="setLocationSave">حفظ معلومات الموقع</button></div>
+        </div>
+      </div>
+
       <div class="set-card" id="backupCard">
         <div class="set-head">
           <span class="set-ico" data-icon="download" aria-hidden="true"></span>
@@ -3661,6 +3700,7 @@ const ICONS = {
   sliders: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   download: '<path d="M12 4v10.5"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
   users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6"/><path d="M18 14.4a6.5 6.5 0 0 1 3.5 5.6"/>',
   wa: '<path d="M20 11.7a8 8 0 0 1-11.9 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M9.2 8.6c-.5.6-.4 1.7.4 2.8.8 1.1 2 1.9 2.8 1.9.8 0 1.2-.6 1.3-1l-1.6-.8-.7.6c-.5-.3-1.2-1-1.5-1.5l.6-.7-.7-1.6c-.4 0-.5 0-.6.3Z"/>'
 };
@@ -5010,6 +5050,49 @@ function restock(id, add){
   setStock(id, next, `${p.name}: المخزون الآن ${next}`);
 }
 
+/* ---------------- store location, hours and delivery ----------------
+   The panel used to keep these in this browser, so the storefront could never
+   see them. They now live in the shop's settings row, next to the closed
+   switch, and the store page reads them from there. */
+const LOCATION_DEFAULTS = {
+  mapLink: "https://maps.app.goo.gl/HSNBHemDku1jyjcA7",
+  mapLat: "32.3587148",
+  mapLng: "-6.2944137",
+  mapAddress: "أدوز، المغرب",
+  hours: "المتجر مفتوح 24 ساعة، ستة أيام في الأسبوع. يوم الجمعة مغلق.",
+  delivery: "التوصيل بين 2 و3 أيام لجميع المدن، ولا يُحتسب يوم الأحد من مدة التوصيل."
+};
+const LOCATION_FIELDS = [
+  ["#setMapLink", "mapLink"],
+  ["#setMapLat", "mapLat"],
+  ["#setMapLng", "mapLng"],
+  ["#setMapAddress", "mapAddress"],
+  ["#setHours", "hours"],
+  ["#setDelivery", "delivery"]
+];
+function paintLocation(){
+  let st = {};
+  try { st = (typeof readStoreSettings === "function") ? readStoreSettings() : {}; } catch (e) {}
+  LOCATION_FIELDS.forEach(function(pair){
+    const el = $(pair[0]);
+    if (!el) return;
+    const v = (st[pair[1]] !== undefined && st[pair[1]] !== null && String(st[pair[1]]).trim() !== "")
+      ? String(st[pair[1]]) : LOCATION_DEFAULTS[pair[1]];
+    el.value = v;
+  });
+}
+function saveLocation(){
+  const val = id => { const el = $(id); return el ? String(el.value || "").trim() : ""; };
+  const lat = val("#setMapLat"), lng = val("#setMapLng");
+  if (lat && !isFinite(Number(lat))){ toast("خط العرض يجب أن يكون رقمًا."); return; }
+  if (lng && !isFinite(Number(lng))){ toast("خط الطول يجب أن يكون رقمًا."); return; }
+  if ((lat && !lng) || (!lat && lng)){ toast("أدخل خط العرض وخط الطول معًا، أو اتركهما فارغين لاستعمال العنوان."); return; }
+  const next = { mapLink: val("#setMapLink"), mapLat: lat, mapLng: lng, mapAddress: val("#setMapAddress"), hours: val("#setHours"), delivery: val("#setDelivery") };
+  if (!saveStoreSettings(next)) return;
+  toast("حُفظت معلومات الموقع وساعات العمل والتوصيل.");
+  paintLocation();
+}
+
 /* ---------------- full backup: everything the shop owns, one press ---------------- */
 const BACKUP_KEY = "et3-backup-last";
 function backupStamp(){
@@ -5401,6 +5484,8 @@ function wire(){
   });
 
   $("#exportBtn").addEventListener("click", exportBackup);
+  const _ls = $("#setLocationSave"); if (_ls) _ls.addEventListener("click", saveLocation);
+  paintLocation();
   const _bj = $("#backupJsonBtn"); if (_bj) _bj.addEventListener("click", exportBackup);
   const _bc = $("#backupCsvBtn"); if (_bc) _bc.addEventListener("click", exportOrdersCsv);
   paintBackupNote();
@@ -9755,7 +9840,17 @@ async function abdoLoadSettings(){
   if (error){ console.error("settings", error); return; }
   const row = (data || [])[0];
   if (row){
-    ABDO_SETTINGS = { shipFree: Number(row.free_ship) || 0, closed: row.closed === true };
+    ABDO_SETTINGS = {
+      shipFree: Number(row.free_ship) || 0,
+      closed: row.closed === true,
+      mapLink: row.map_link || "",
+      mapLat: row.map_lat || "",
+      mapLng: row.map_lng || "",
+      mapAddress: row.map_address || "",
+      hours: row.hours_text || "",
+      delivery: row.delivery_text || ""
+    };
+    if (typeof paintLocation === "function") paintLocation();
     if (row.orders_seen_id !== undefined && row.orders_seen_id !== null){
       ABDO_SEEN = Number(row.orders_seen_id) || 0;
       if (typeof renderBadges === "function") renderBadges();
@@ -9804,13 +9899,25 @@ async function abdoSyncCodes(list){
 
 if (!ABDO_DEMO){
   readStoreSettings = function(){
-    return { shipFree: Number(ABDO_SETTINGS.shipFree) || 0, closed: ABDO_SETTINGS.closed === true };
+    return {
+      shipFree: Number(ABDO_SETTINGS.shipFree) || 0,
+      closed: ABDO_SETTINGS.closed === true,
+      mapLink: ABDO_SETTINGS.mapLink || "",
+      mapLat: ABDO_SETTINGS.mapLat || "",
+      mapLng: ABDO_SETTINGS.mapLng || "",
+      mapAddress: ABDO_SETTINGS.mapAddress || "",
+      hours: ABDO_SETTINGS.hours || "",
+      delivery: ABDO_SETTINGS.delivery || ""
+    };
   };
   saveStoreSettings = function(next){
     ABDO_SETTINGS = Object.assign({}, ABDO_SETTINGS, next || {});
     if (sb){
+      const row = { closed: ABDO_SETTINGS.closed === true, free_ship: Number(ABDO_SETTINGS.shipFree) || 0, updated_at: new Date().toISOString() };
+      const map = { mapLink: "map_link", mapLat: "map_lat", mapLng: "map_lng", mapAddress: "map_address", hours: "hours_text", delivery: "delivery_text" };
+      Object.keys(map).forEach(function(k){ if (ABDO_SETTINGS[k] !== undefined) row[map[k]] = String(ABDO_SETTINGS[k] || ""); });
       sb.from("store_settings")
-        .update({ closed: ABDO_SETTINGS.closed === true, free_ship: Number(ABDO_SETTINGS.shipFree) || 0, updated_at: new Date().toISOString() })
+        .update(row)
         .eq("id", 1)
         .then(res => { if (res && res.error) toast("تعذّر حفظ إعداد المتجر: " + (res.error.message || "")); });
     }

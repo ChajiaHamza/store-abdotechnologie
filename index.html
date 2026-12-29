@@ -308,6 +308,38 @@
       #contactWaBtn { display:none; }
     }
     .install-x { background:transparent !important; color:var(--muted) !important; padding:4px 6px !important; font-size:15px !important; }
+    /* ---------- من نحن · ساعات العمل · التوصيل · الخريطة ---------- */
+    .about { margin:22px 0 6px; }
+    .about-head h2 { font-size:20px; font-weight:900; color:var(--text); margin-bottom:6px; }
+    .about-lede { font-size:13.5px; line-height:1.9; color:var(--muted); max-width:70ch; }
+    .about-grid { display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+    @media (min-width:760px) { .about-grid { grid-template-columns:1.6fr 1fr; align-items:start; } }
+    .about-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+    .about-card p { font-size:13.5px; line-height:2; color:var(--text); }
+    .about-card p + p { margin-top:10px; }
+    .info-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow); display:grid; gap:12px; }
+    .info-row { display:flex; gap:10px; align-items:flex-start; }
+    .info-ico { width:34px; height:34px; flex:none; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      background:rgba(0,153,255,0.12); border:1px solid rgba(0,198,255,0.35); color:var(--blue-electric); }
+    body.dark-mode .info-ico { background:rgba(0,153,255,0.16); color:#66dcff; }
+    .info-row b { display:block; font-size:12.5px; font-weight:800; color:var(--text); margin-bottom:3px; }
+    .info-row span { font-size:12.5px; line-height:1.85; color:var(--muted); }
+    .info-row a { color:var(--blue-electric); text-decoration:none; font-weight:800; direction:ltr; display:inline-block; }
+    .map-sec { margin:18px 0 8px; }
+    .map-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    .map-head h2 { font-size:18px; font-weight:900; color:var(--text); }
+    .map-head p { font-size:12.5px; color:var(--muted); }
+    .map-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+    .map-frame { display:block; width:100%; height:260px; border:0; background:#0a1530; }
+    @media (min-width:760px) { .map-frame { height:320px; } }
+    .map-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; border-top:1px solid var(--border); flex-wrap:wrap; }
+    .map-addr { font-size:12.5px; color:var(--muted); font-weight:700; }
+    .map-btn { display:inline-flex; align-items:center; gap:7px; background:var(--brand-gradient); color:#fff; text-decoration:none;
+      padding:9px 15px; border-radius:999px; font-size:12.5px; font-weight:800; box-shadow:0 6px 18px rgba(0,81,255,0.28); }
+    .delivery-note { margin-top:14px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:13px 15px; box-shadow:var(--shadow); display:flex; gap:10px; align-items:flex-start; }
+    .delivery-note b { font-size:13px; font-weight:800; color:var(--text); display:block; margin-bottom:3px; }
+    .delivery-note span { font-size:12.5px; line-height:1.85; color:var(--muted); }
+
     /* ===== home rows: best sellers and new arrivals ===== */
     .trust-bar { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 2px; }
     .trust-item { display:inline-flex; align-items:center; gap:7px; background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:900; text-decoration:none; box-shadow:var(--shadow); }
@@ -412,6 +444,11 @@
       <div class="step-card"><span class="step-num">3</span><div><b>أرسل عبر واتساب</b><p>تُسجَّل الطلبية في المتجر، وتُفتح رسالة واتساب فيها الطلب كاملًا.</p></div></div>
     </section>
 
+    <div class="delivery-note">
+      <span class="info-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+      <div><b>التوصيل بين 2 و3 أيام</b><span id="stepsDeliveryText">نوصّل إلى جميع المدن داخل المغرب. مدة التوصيل بين 2 و3 أيام، ولا يُحتسب يوم الأحد منها.</span></div>
+    </div>
+
     <div class="trust-bar" aria-label="ضمان المتجر">
       <a class="trust-item" href="returns.html"><span class="ic">🛡️</span> ضمان أسبوع واحد على عيب المصنع</a>
       <a class="trust-item" href="returns.html"><span class="ic">↩️</span> إرجاع أو تبديل خلال أسبوع من الشراء</a>
@@ -462,11 +499,62 @@
     <div class="categories" id="categoriesBar" role="group" aria-label="الأقسام"></div>
     <div class="grid" id="productsGrid" aria-busy="true"><div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div><div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div><div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div><div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div><div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div><div class="sk-card" aria-hidden="true"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-btn"></div></div></div>
 
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <div class="about-head">
+        <h2 id="aboutTitle">من نحن</h2>
+        <p class="about-lede">«عبدو تكنولوجي» متجر إلكترونيات في أدوز، يعرض معدات الشبكة والمراقبة وما يلزمها من كابلات وشواحن وإكسسوارات.</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-card">
+          <p>نحرص أن يكون المعروض في المتجر واضحًا: صورة المنتج، ثمنه، وحالته في المخزون. تعرف ما تشتري قبل أن تطلب، وإن كان عندك سؤال عن جهاز أو عن ملاءمته لبيتك أو مكتبك، تكتب لنا ونجيبك.</p>
+          <p>الطلب يمرّ في خطوات بسيطة: تختار المنتجات، تدخل اسمك وهاتفك ومدينتك، فيُسجَّل الطلب ويُفتح لك واتساب برسالة فيها الطلب كاملًا. نراجع الطلب معك قبل الإرسال، ونبقى على تواصل معك على نفس الرقم حتى يصل.</p>
+          <p>نوصّل إلى جميع المدن داخل المغرب، ونعتني بتغليف الطلب قبل تسليمه إلى شركة التوصيل.</p>
+        </div>
+        <aside class="info-card" aria-label="معلومات المتجر">
+          <div class="info-row">
+            <span class="info-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div><b>ساعات العمل</b><span id="hoursText">المتجر مفتوح 24 ساعة، ستة أيام في الأسبوع. يوم الجمعة مغلق.</span></div>
+          </div>
+          <div class="info-row">
+            <span class="info-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+            <div><b>التوصيل</b><span id="deliveryText">التوصيل بين 2 و3 أيام لجميع المدن، ولا يُحتسب يوم الأحد من مدة التوصيل.</span></div>
+          </div>
+          <div class="info-row">
+            <span class="info-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
+            <div><b>الهاتف وواتساب</b><span><a href="tel:+212716138042">0716138042</a></span></div>
+          </div>
+          <div class="info-row">
+            <span class="info-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <div><b>الموقع</b><span id="aboutAddress">أدوز، المغرب</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="map-sec" id="map" aria-labelledby="mapTitle">
+      <div class="map-head">
+        <h2 id="mapTitle">موقع المتجر</h2>
+        <p>أدوز، المغرب — افتح الخريطة لتحصل على الطريق من مكانك.</p>
+      </div>
+      <div class="map-card">
+        <iframe class="map-frame" id="mapFrame" title="موقع متجر عبدو تكنولوجي على خرائط جوجل"
+          loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        <div class="map-foot">
+          <span class="map-addr" id="mapAddrText">أدوز، المغرب</span>
+          <a class="map-btn" id="mapOpen" href="https://maps.app.goo.gl/HSNBHemDku1jyjcA7" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            افتح في خرائط جوجل
+          </a>
+        </div>
+      </div>
+    </section>
+
     <footer class="footer">
       <div class="footer-links">
         <a href="#products">المنتجات</a>
         <a href="returns.html">الضمان والإرجاع</a>
-        <a href="about.html">من نحن</a>
+        <a href="#about">من نحن</a>
+        <a href="#map">الموقع والخريطة</a>
         <button type="button" id="ftrTrackBtn">تتبّع الطلب</button>
         <button type="button" id="ftrWishBtn">المفضلة</button>
         <button type="button" id="ftrWaBtn">واتساب</button>
@@ -605,7 +693,8 @@
       <div class="menu-list">
         <a class="menu-item" href="#products"><span class="ic">🛍️</span> المنتجات</a>
         <a class="menu-item" href="returns.html"><span class="ic">🛡️</span> الضمان والإرجاع</a>
-        <a class="menu-item" href="about.html"><span class="ic">🏪</span> من نحن</a>
+        <a class="menu-item" href="#about"><span class="ic">🏪</span> من نحن</a>
+        <a class="menu-item" href="#map"><span class="ic">📍</span> الموقع والخريطة</a>
         <button type="button" class="menu-item" id="menuWishBtn"><span class="ic">❤️</span> المفضلة</button>
         <button type="button" class="menu-item" id="menuTrackBtn"><span class="ic">📦</span> تتبّع طلبك</button>
         <button type="button" class="menu-item" id="menuCartBtn"><span class="ic">🛒</span> سلة الطلبات</button>
@@ -759,15 +848,73 @@
       cleanNode(doc.body); return doc.body.innerHTML;
     }
 
+    /* ---- الموقع والخريطة وساعات العمل والتوصيل -------------------------------
+       هذه القيم هي الافتراضية في الموقع. إن عدّلها المالك من لوحة التحكم
+       (مفتاح et3-settings في هذا المتصفح) تُقرأ من هناك وتغلب على الافتراضي. */
+    const SHOP_INFO = (function(){
+      const base = {
+        mapLink: "https://maps.app.goo.gl/HSNBHemDku1jyjcA7",
+        mapLat: "32.3587148",
+        mapLng: "-6.2944137",
+        mapAddress: "أدوز، المغرب",
+        hours: "المتجر مفتوح 24 ساعة، ستة أيام في الأسبوع. يوم الجمعة مغلق.",
+        delivery: "التوصيل بين 2 و3 أيام لجميع المدن، ولا يُحتسب يوم الأحد من مدة التوصيل."
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem("et3-settings") || "null");
+        if (saved && typeof saved === "object"){
+          ["mapLink","mapLat","mapLng","mapAddress","hours","delivery"].forEach(function(k){
+            if (saved[k] !== undefined && saved[k] !== null && String(saved[k]).trim() !== "") base[k] = String(saved[k]).trim();
+          });
+        }
+      } catch (e) {}
+      return base;
+    })();
+
+    function applyShopInfo(){
+      const info = SHOP_INFO;
+      const lat = info.mapLat, lng = info.mapLng;
+      const hasCoords = lat !== "" && lng !== "" && isFinite(Number(lat)) && isFinite(Number(lng));
+      const q = hasCoords ? (Number(lat) + "," + Number(lng)) : (info.mapAddress || "أدوز، المغرب");
+      const frame = document.getElementById("mapFrame");
+      if (frame && !frame.getAttribute("src")){
+        frame.src = "https://maps.google.com/maps?q=" + encodeURIComponent(q) + "&z=16&hl=ar&output=embed";
+      }
+      const open = document.getElementById("mapOpen");
+      if (open){
+        open.href = hasCoords
+          ? ("https://maps.google.com/?q=" + encodeURIComponent(q))
+          : (info.mapLink || "#map");
+        if (!hasCoords && !info.mapLink) open.removeAttribute("target");
+      }
+      const set = function(id, val){ const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      set("hoursText", info.hours);
+      set("deliveryText", info.delivery);
+      set("aboutAddress", info.mapAddress);
+      set("mapAddrText", info.mapAddress);
+      const steps = document.getElementById("stepsDeliveryText");
+      if (steps && info.delivery) steps.textContent = info.delivery;
+    }
+
     /* ---------- the shop can be closed from the panel ---------- */
     let storeClosed = false;
     async function loadStoreState() {
       try {
-        const r = await fetch(SUPABASE_URL + "/rest/v1/store_settings?select=closed&id=eq.1", { headers: SB_HEADERS, cache: "no-store" });
+        const r = await fetch(SUPABASE_URL + "/rest/v1/store_settings?select=*&id=eq.1", { headers: SB_HEADERS, cache: "no-store" });
         const rows = await r.json();
-        storeClosed = Array.isArray(rows) && rows[0] ? rows[0].closed === true : false;
+        const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        storeClosed = row ? row.closed === true : false;
+        /* the owner edits these from the panel: they live in the shop's settings row */
+        if (row){
+          [["map_link","mapLink"],["map_lat","mapLat"],["map_lng","mapLng"],["map_address","mapAddress"],["hours_text","hours"],["delivery_text","delivery"]]
+            .forEach(function(pair){
+              const v = row[pair[0]];
+              if (v !== undefined && v !== null && String(v).trim() !== "") SHOP_INFO[pair[1]] = String(v).trim();
+            });
+        }
       } catch (e) { storeClosed = false; }
       applyStoreState();
+      applyShopInfo();
       return storeClosed;
     }
     function applyStoreState() {
@@ -810,7 +957,7 @@
       document.getElementById("headerPhoneLink").href = `tel:${STORE_CONFIG.phoneDisplay}`;
       document.getElementById("storeFooter").innerHTML = `© ${new Date().getFullYear()} <a href="https://wa.me/212639080563" target="_blank" rel="noopener noreferrer" class="footer-brand-link">${escapeHtml(STORE_CONFIG.storeName)}</a> — جميع الحقوق محفوظة`;
       document.getElementById("brandLogo").innerHTML = `<img src="${escapeHtml(STORE_CONFIG.logoUrl)}" alt="${escapeHtml(STORE_CONFIG.storeName)}" onerror="this.src='${FALLBACK_IMG}'">`;
-      renderCategories(); renderProducts(); updateCartUI(); renderHomeRows();
+      renderCategories(); renderProducts(); updateCartUI(); renderHomeRows(); applyShopInfo();
       syncWishBadge(); paintSortLabel(); restoreTheme(); setupInstall();
     }
 
