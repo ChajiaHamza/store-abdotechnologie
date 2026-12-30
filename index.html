@@ -196,10 +196,10 @@
     :focus-visible { outline:2.5px solid var(--blue-royal); outline-offset:2px; }
     body.dark-mode :focus-visible { outline-color:var(--blue-cyan); }
     .announce { background:linear-gradient(90deg,#04101f 0%,#0a2246 50%,#04101f 100%); border-bottom:1px solid rgba(0,198,255,0.28); color:#cfe6ff; overflow:hidden; }
-    .announce-in { max-width:1000px; margin:0 auto; display:flex; align-items:center; gap:8px; padding:7px 12px; }
+    .announce-in { max-width:1000px; margin:0 auto; display:flex; align-items:center; justify-content:center; gap:8px; padding:7px 12px; }
     .announce-dot { width:7px; height:7px; border-radius:50%; background:var(--blue-cyan); box-shadow:0 0 8px var(--blue-cyan); flex-shrink:0; animation:annPulse 2.2s ease-in-out infinite; }
     @keyframes annPulse { 0%,100% { opacity:1 } 50% { opacity:0.35 } }
-    .announce-run { display:flex; gap:26px; white-space:nowrap; overflow:hidden; flex:1; -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
+    .announce-run { display:flex; gap:26px; white-space:nowrap; overflow:hidden; flex:0 1 auto; max-width:calc(100% - 22px); -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
     .announce-set { display:flex; gap:26px; flex-shrink:0; font-size:12px; font-weight:700; animation:annRun 34s linear infinite; }
     .announce-set .sep { color:var(--blue-cyan); }
     @keyframes annRun { from { transform:translateX(0) } to { transform:translateX(calc(-100% - 26px)) } }
@@ -223,6 +223,12 @@
     .hero-facts span { font-size:11px; color:#9fb8d4; font-weight:700; }
     .shop-head { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
     .shop-head h2 { font-size:17px; font-weight:900; }
+    .shop-head > div:first-child { flex:1 1 auto; text-align:center; }
+    .home-row .shop-head > div:first-child { flex:1 1 auto; text-align:center; }
+    /* centre the section heading in the page, keeping the sort control on its own side */
+    #products { position:relative; }
+    #products > div:first-child { flex:1 1 100%; text-align:center; padding-inline:52px; }
+    #products .sort-btn { position:absolute; inset-inline-end:0; top:0; }
     .shop-sub { font-size:12px; color:var(--muted); font-weight:700; margin-top:2px; }
     .sort-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 13px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
     .sort-btn .dot { width:7px; height:7px; border-radius:50%; background:#e51c23; display:none; }
