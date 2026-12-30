@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Abdo Technologie — روترات، كاميرات مراقبة، ومقويات شبكة بثمن مناسب. اطلب مباشرة عبر واتساب مع التوصيل." />
   <link rel="preconnect" href="https://dwtiwjzzotcvztzawzhm.supabase.co" crossorigin>
-  <title>Abdo Technologie — روترات وكاميرات مراقبة ومقويات شبكة في بني ملال</title>
+  <title>عبدو تكنولوجي — متجر إلكترونيات وشبكات، بني ملال</title>
   <meta name="theme-color" content="#050b18" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:type" content="website" />
@@ -349,13 +349,13 @@
           <span>الطلب عبر واتساب</span><span class="sep">·</span>
           <span>تأكيد الطلب قبل الإرسال</span><span class="sep">·</span>
           <span>ضمان على المنتجات</span><span class="sep">·</span>
-          <span>التوصيل لجميع المدن</span><span class="sep">·</span>
+          <span>التوصيل المجاني لجميع المدن</span><span class="sep">·</span>
         </span>
         <span class="announce-set">
           <span>الطلب عبر واتساب</span><span class="sep">·</span>
           <span>تأكيد الطلب قبل الإرسال</span><span class="sep">·</span>
           <span>ضمان على المنتجات</span><span class="sep">·</span>
-          <span>التوصيل لجميع المدن</span><span class="sep">·</span>
+          <span>التوصيل المجاني لجميع المدن</span><span class="sep">·</span>
         </span>
       </div>
     </div>
@@ -685,7 +685,7 @@
     let products = [], cart = {}, activeCategory = "الكل", searchQuery = "", lastOrderWaMsg = "";
     /* ترتيب وتصفية، المفضلة، وإعدادات العرض */
     let sortMode = "featured", priceMin = null, priceMax = null, wish = [];
-    const WISH_KEY = "abdo_wish_v1", SORT_KEY = "abdo_sort_v1", THEME_KEY = "abdo_theme";
+    const WISH_KEY = "abdo_wish_v1", SORT_KEY = "abdo_sort_v1", THEME_KEY = "abdo_theme", CART_KEY = "abdo_cart_v1";
     /* سياسة التوصيل: 0 = الشريط مخفي. غيّر الرقم لإظهار شريط «التوصيل المجاني». */
     const FREE_SHIP = 0;
     const CURRENCY = "DH";
@@ -749,7 +749,7 @@
         mapLng: "-6.2944137",
         mapAddress: "أدوز، بني ملال",
         hours: "المتجر مفتوح 24 ساعة، ستة أيام في الأسبوع. يوم الجمعة مغلق.",
-        delivery: "التوصيل بين 2 و3 أيام لجميع المدن، ولا يُحتسب يوم الأحد من مدة التوصيل."
+        delivery: "التوصيل مجاني لجميع المدن، من 2 إلى 3 أيام، ولا يُحتسب يوم الأحد."
       };
       try {
         const saved = JSON.parse(localStorage.getItem("et3-settings") || "null");
@@ -838,14 +838,25 @@
       } catch {}
     }
 
+    function restoreCart() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+        if (!raw || typeof raw !== "object") return;
+        for (const [id, qty] of Object.entries(raw)) {
+          const n = Math.floor(Number(qty));
+          if (n > 0 && products.some(p => p.id === String(id))) cart[String(id)] = n;
+        }
+      } catch {}
+    }
+
     function initStoreUI() {
-      document.title = STORE_CONFIG.storeName;
       document.getElementById("storeTitle").textContent = STORE_CONFIG.storeName;
       document.getElementById("storeSubtitle").textContent = STORE_CONFIG.storeSubtitle;
       document.getElementById("headerPhoneText").textContent = STORE_CONFIG.phoneDisplay;
       document.getElementById("headerPhoneLink").href = `tel:${STORE_CONFIG.phoneDisplay}`;
       document.getElementById("storeFooter").innerHTML = `© ${new Date().getFullYear()} <a href="https://wa.me/212635070498" target="_blank" rel="noopener noreferrer" class="footer-brand-link">${escapeHtml(STORE_CONFIG.storeName)}</a> — جميع الحقوق محفوظة`;
       document.getElementById("brandLogo").innerHTML = `<img src="${escapeHtml(STORE_CONFIG.logoUrl)}" alt="${escapeHtml(STORE_CONFIG.storeName)}" onerror="this.src='${FALLBACK_IMG}'">`;
+      restoreCart();
       renderCategories(); renderProducts(); updateCartUI(); renderHomeRows(); applyShopInfo();
       syncWishBadge(); paintSortLabel(); restoreTheme(); setupInstall();
     }
@@ -1021,6 +1032,7 @@
     }
 
     function updateCartUI() {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
       let q = 0, t = 0;
       for (const [id, qty] of Object.entries(cart)) { const p = products.find(x => x.id === id); if (p) { q += qty; t += Number(p.price) * qty; } }
       document.getElementById("cartCountText").textContent = `${q} ${q === 1 ? 'منتج' : 'منتجات'}`;
