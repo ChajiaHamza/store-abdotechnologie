@@ -2727,6 +2727,11 @@ body{
             <label for="setDelivery">التوصيل</label>
             <input id="setDelivery" type="text" placeholder="بين 2 و3 أيام، ولا يُحتسب يوم الأحد">
           </div>
+          <div class="fld">
+            <label for="setWarranty">نص الضمان والإرجاع</label>
+            <textarea id="setWarranty" rows="4" placeholder="نص يظهر في صفحة «الضمان والإرجاع» على المتجر">نضمن لك المنتجات التي نبيعها. وإذا وصلك منتج فيه عيب، أو لم يكن هو ما طلبته، راسلنا على واتساب المتجر ونحن نتولّى الأمر معك حتى يُحلّ.</textarea>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:700;">هذا النص يظهر كما هو في صفحة الضمان والإرجاع. اكتب شروطك أنت.</span>
+          </div>
           <div><button class="btn btn-primary" type="button" id="setLocationSave">حفظ معلومات الموقع</button></div>
         </div>
       </div>
@@ -5060,7 +5065,8 @@ const LOCATION_DEFAULTS = {
   mapLng: "-6.2944137",
   mapAddress: "أدوز، المغرب",
   hours: "المتجر مفتوح 24 ساعة، ستة أيام في الأسبوع. يوم الجمعة مغلق.",
-  delivery: "التوصيل بين 2 و3 أيام لجميع المدن، ولا يُحتسب يوم الأحد من مدة التوصيل."
+  delivery: "التوصيل بين 2 و3 أيام لجميع المدن، ولا يُحتسب يوم الأحد من مدة التوصيل.",
+  warranty: "نضمن لك المنتجات التي نبيعها. وإذا وصلك منتج فيه عيب، أو لم يكن هو ما طلبته، راسلنا على واتساب المتجر ونحن نتولّى الأمر معك حتى يُحلّ."
 };
 const LOCATION_FIELDS = [
   ["#setMapLink", "mapLink"],
@@ -5068,7 +5074,8 @@ const LOCATION_FIELDS = [
   ["#setMapLng", "mapLng"],
   ["#setMapAddress", "mapAddress"],
   ["#setHours", "hours"],
-  ["#setDelivery", "delivery"]
+  ["#setDelivery", "delivery"],
+  ["#setWarranty", "warranty"]
 ];
 function paintLocation(){
   let st = {};
@@ -5087,7 +5094,7 @@ function saveLocation(){
   if (lat && !isFinite(Number(lat))){ toast("خط العرض يجب أن يكون رقمًا."); return; }
   if (lng && !isFinite(Number(lng))){ toast("خط الطول يجب أن يكون رقمًا."); return; }
   if ((lat && !lng) || (!lat && lng)){ toast("أدخل خط العرض وخط الطول معًا، أو اتركهما فارغين لاستعمال العنوان."); return; }
-  const next = { mapLink: val("#setMapLink"), mapLat: lat, mapLng: lng, mapAddress: val("#setMapAddress"), hours: val("#setHours"), delivery: val("#setDelivery") };
+  const next = { mapLink: val("#setMapLink"), mapLat: lat, mapLng: lng, mapAddress: val("#setMapAddress"), hours: val("#setHours"), delivery: val("#setDelivery"), warranty: val("#setWarranty") };
   if (!saveStoreSettings(next)) return;
   toast("حُفظت معلومات الموقع وساعات العمل والتوصيل.");
   paintLocation();
@@ -9848,7 +9855,8 @@ async function abdoLoadSettings(){
       mapLng: row.map_lng || "",
       mapAddress: row.map_address || "",
       hours: row.hours_text || "",
-      delivery: row.delivery_text || ""
+      delivery: row.delivery_text || "",
+      warranty: row.warranty_text || ""
     };
     if (typeof paintLocation === "function") paintLocation();
     if (row.orders_seen_id !== undefined && row.orders_seen_id !== null){
@@ -9907,14 +9915,15 @@ if (!ABDO_DEMO){
       mapLng: ABDO_SETTINGS.mapLng || "",
       mapAddress: ABDO_SETTINGS.mapAddress || "",
       hours: ABDO_SETTINGS.hours || "",
-      delivery: ABDO_SETTINGS.delivery || ""
+      delivery: ABDO_SETTINGS.delivery || "",
+      warranty: ABDO_SETTINGS.warranty || ""
     };
   };
   saveStoreSettings = function(next){
     ABDO_SETTINGS = Object.assign({}, ABDO_SETTINGS, next || {});
     if (sb){
       const row = { closed: ABDO_SETTINGS.closed === true, free_ship: Number(ABDO_SETTINGS.shipFree) || 0, updated_at: new Date().toISOString() };
-      const map = { mapLink: "map_link", mapLat: "map_lat", mapLng: "map_lng", mapAddress: "map_address", hours: "hours_text", delivery: "delivery_text" };
+      const map = { mapLink: "map_link", mapLat: "map_lat", mapLng: "map_lng", mapAddress: "map_address", hours: "hours_text", delivery: "delivery_text", warranty: "warranty_text" };
       Object.keys(map).forEach(function(k){ if (ABDO_SETTINGS[k] !== undefined) row[map[k]] = String(ABDO_SETTINGS[k] || ""); });
       sb.from("store_settings")
         .update(row)

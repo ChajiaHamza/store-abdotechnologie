@@ -35,10 +35,11 @@
     .brand-text { min-width:0; }
     .brand-text h1 { font-size:15.5px; font-weight:900; line-height:1.25; background:linear-gradient(90deg,#fff 0%,#66dcff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .brand-text p { font-size:9.8px; color:#93c5fd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .header-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .header-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
     .phone-pill { display:none; align-items:center; gap:6px; background:rgba(0,153,255,0.15); border:1px solid rgba(0,210,255,0.45); color:#fff; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:700; text-decoration:none; direction:ltr; }
     @media (min-width:540px) { .phone-pill { display:flex; } }
-    .icon-btn { width:36px; height:36px; border-radius:50%; border:1px solid rgba(0,210,255,0.35); background:rgba(255,255,255,0.08); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px; text-decoration:none; }
+    .icon-btn { width:34px; height:34px; min-width:34px; border-radius:50%; border:1px solid rgba(0,210,255,0.45); background:rgba(0,210,255,0.10); color:#66dcff; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; flex:0 0 auto; text-decoration:none; }
+    .icon-btn svg { width:18px; height:18px; stroke-width:1.7; }
     .hero-banner { background:radial-gradient(circle at top center,#0e2452 0%,#050b18 85%); color:#fff; padding:10px 14px; border-bottom:1px solid rgba(0,198,255,0.25); display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; }
     .hero-tagline { font-size:12.5px; color:#bae6fd; font-weight:600; }
     .hero-tagline span { color:var(--blue-cyan); font-weight:800; }
@@ -110,9 +111,11 @@
     body.dark-mode .stock-tag.low { color:#fbbf24; }
     body.dark-mode .stock-tag.out { color:#f87171; }
     .card-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; }
-    .wa-direct-btn { width:36px; height:36px; border-radius:50%; border:1px solid rgba(37,211,102,0.35); background:rgba(37,211,102,0.12); color:var(--whatsapp); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+    .wa-direct-btn { width:36px; height:36px; border-radius:50%; border:1px solid rgba(0,102,255,0.35); background:rgba(0,153,255,0.10); color:var(--blue-royal); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+    body.dark-mode .wa-direct-btn { border-color:rgba(0,210,255,0.45); background:rgba(0,210,255,0.10); color:var(--blue-cyan); }
     .stepper { flex:1; display:flex; align-items:center; justify-content:space-between; border:1px solid var(--border); border-radius:999px; padding:2px; background:var(--input-bg); height:36px; }
     .step-btn { width:30px; height:30px; border-radius:50%; border:none; font-size:18px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .step-btn svg { display:block; }
     .step-minus { background:rgba(148,163,184,0.2); color:var(--text); }
     .step-plus { background:var(--brand-gradient); color:#fff; }
     .step-plus:disabled { opacity:0.4; cursor:not-allowed; }
@@ -130,7 +133,9 @@
     .modal { background:var(--card); color:var(--text); border:1px solid var(--border); width:100%; max-width:440px; border-radius:20px 20px 0 0; padding:13px 14px; max-height:86vh; overflow-y:auto; }
     @media (min-width:600px) { .modal { border-radius:20px; padding:15px; } }
     .modal-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
-    .modal-close { width:30px; height:30px; border-radius:50%; border:none; background:rgba(148,163,184,0.2); color:var(--text); font-size:18px; cursor:pointer; flex-shrink:0; }
+    .modal-close { width:38px; height:38px; min-width:38px; border-radius:50%; border:none; background:rgba(148,163,184,0.2); color:var(--text); font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+    .modal-header { padding-inline-end:2px; }
+    .modal { padding-inline:max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-left)); }
     .rich-desc { font-size:13px; color:var(--text); line-height:1.55; margin-bottom:10px; word-break:break-word; }
 
     #productModal .modal { display:flex; flex-direction:column; overflow:hidden; padding:0; }
@@ -222,12 +227,6 @@
     .hero-card ul { list-style:none; display:grid; gap:8px; }
     .hero-card li { display:flex; gap:9px; align-items:flex-start; font-size:12.5px; color:#c7ddf5; line-height:1.55; }
     .hero-card li i { flex-shrink:0; width:20px; height:20px; border-radius:50%; background:rgba(0,210,255,0.16); color:var(--blue-cyan); display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:900; }
-    .steps { display:grid; gap:9px; grid-template-columns:1fr; margin:0 0 16px; }
-    @media (min-width:700px) { .steps { grid-template-columns:repeat(3,1fr); } }
-    .step-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:11px 12px; display:flex; gap:9px; box-shadow:var(--shadow); }
-    .step-num { width:24px; height:24px; border-radius:50%; background:var(--brand-gradient); color:#fff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .step-card b { display:block; font-size:13px; margin-bottom:2px; }
-    .step-card p { font-size:11.8px; color:var(--muted); line-height:1.6; }
     .shop-head { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
     .shop-head h2 { font-size:17px; font-weight:900; }
     .shop-sub { font-size:12px; color:var(--muted); font-weight:700; margin-top:2px; }
@@ -286,28 +285,21 @@
     .wish-row .wr-price { font-size:12.5px; font-weight:900; color:var(--blue-royal); margin-top:2px; }
     body.dark-mode .wish-row .wr-price { color:var(--blue-cyan); }
     .wish-row .wr-del { width:30px; height:30px; border-radius:50%; border:1px solid rgba(239,68,68,0.35); background:rgba(239,68,68,0.1); color:#ef4444; cursor:pointer; flex-shrink:0; }
-    .menu-list { display:grid; gap:7px; }
-    .menu-item { display:flex; align-items:center; gap:10px; width:100%; padding:12px 13px; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--text); font-family:inherit; font-size:13.5px; font-weight:800; cursor:pointer; text-decoration:none; }
-    .menu-item span.ic { font-size:16px; }
+    .menu-list { display:grid; gap:5px; }
+    .menu-item { display:flex; align-items:center; gap:9px; width:100%; padding:8px 11px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text); font-family:inherit; font-size:13.5px; font-weight:800; cursor:pointer; text-decoration:none; }
+    .menu-item svg { width:17px; height:17px; flex:none; color:var(--blue-royal); }
+    body.dark-mode .menu-item svg { color:#66dcff; }
+    .menu-item span { font-size:13px; font-weight:800; line-height:1.3; }
     .footer-links { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:8px; }
     .footer-links button, .footer-links a { background:none; border:none; color:var(--muted); font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; text-decoration:none; padding:2px 0; }
     .footer-links button:hover, .footer-links a:hover { color:var(--blue-royal); }
     .footer-brand-link { color:var(--blue-electric); font-weight:900; text-decoration:none; }
-    .install-bar { display:none; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin-bottom:12px; box-shadow:var(--shadow); }
-    .install-bar.show { display:flex; }
-    .install-bar p { font-size:12.5px; font-weight:800; }
-    .install-bar small { display:block; font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; }
-    .install-bar button { padding:8px 13px; border-radius:10px; border:none; background:var(--brand-gradient); color:#fff; font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer; flex-shrink:0; }
     @media (max-width:520px) {
       .brand-logo { width:56px; height:38px; border-radius:10px; padding:2px 4px; }
       .brand-text h1 { font-size:13px; }
       .brand-text p { font-size:8.5px; }
-      .header-actions { gap:4px; }
-      .icon-btn { width:32px; height:32px; }
-      .icon-btn svg { width:15px; height:15px; }
       #contactWaBtn { display:none; }
     }
-    .install-x { background:transparent !important; color:var(--muted) !important; padding:4px 6px !important; font-size:15px !important; }
     /* ---------- من نحن · ساعات العمل · التوصيل · الخريطة ---------- */
     .about { margin:22px 0 6px; }
     .about-head h2 { font-size:20px; font-weight:900; color:var(--text); margin-bottom:6px; }
@@ -336,21 +328,15 @@
     .map-addr { font-size:12.5px; color:var(--muted); font-weight:700; }
     .map-btn { display:inline-flex; align-items:center; gap:7px; background:var(--brand-gradient); color:#fff; text-decoration:none;
       padding:9px 15px; border-radius:999px; font-size:12.5px; font-weight:800; box-shadow:0 6px 18px rgba(0,81,255,0.28); }
-    .delivery-note { margin-top:14px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:13px 15px; box-shadow:var(--shadow); display:flex; gap:10px; align-items:flex-start; }
-    .delivery-note b { font-size:13px; font-weight:800; color:var(--text); display:block; margin-bottom:3px; }
-    .delivery-note span { font-size:12.5px; line-height:1.85; color:var(--muted); }
 
     /* ===== home rows: best sellers and new arrivals ===== */
-    .trust-bar { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 2px; }
-    .trust-item { display:inline-flex; align-items:center; gap:7px; background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:900; text-decoration:none; box-shadow:var(--shadow); }
-    .trust-item .ic { font-size:14px; }
-    .trust-item:hover { border-color:var(--blue-electric); color:var(--blue-royal); }
+    .ic-svg { display:inline-flex; align-items:center; }
+    h3 svg, .modal-header svg, .sheet-opt svg, .stock-tag svg, .t-step svg { color:inherit; }
     .home-rows { margin: 16px 0 2px; }
     .home-row { margin-bottom: 20px; }
     .home-row .shop-head { margin-bottom: 10px; align-items:flex-end; }
     .home-row .shop-head h2 { font-size:16px; font-weight:900; color:var(--text); }
     .home-row .grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
-    .row-badge { display:inline-block; font-size:10px; font-weight:900; color:#fff; background:var(--brand-gradient); border-radius:999px; padding:2px 7px; margin-inline-start:5px; vertical-align:middle; }
     @media (max-width:520px) { .home-row .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
@@ -382,17 +368,17 @@
         <div class="brand-text"><h1 id="storeTitle">Abdo Technologie</h1><p id="storeSubtitle">Connecter • Sécuriser • Simplifier</p></div>
       </div>
       <div class="header-actions">
-        <a class="phone-pill" id="headerPhoneLink" href="tel:0716138042"><span>📞</span><span id="headerPhoneText">0716138042</span></a>
+        <a class="phone-pill" id="headerPhoneLink" href="tel:0716138042"><span class="ic-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3Z"/></svg></span><span id="headerPhoneText">0716138042</span></a>
         <button class="icon-btn hdr-wish" id="wishBtn" title="المفضلة" aria-label="المفضلة">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/></svg>
           <span class="hdr-wish-badge" id="wishBadge">0</span>
         </button>
-        <button class="icon-btn" id="themeToggleBtn" title="الوضع الليلي/النهاري">🌙</button>
+        <button class="icon-btn" id="themeToggleBtn" title="الوضع الليلي/النهاري" aria-label="الوضع الليلي أو النهاري"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
         <button class="icon-btn" id="contactWaBtn" title="واتساب">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#25d366"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.438-.531.078-1.219.109-1.969-.125-.469-.156-1.063-.344-1.813-.672-3.172-1.375-5.234-4.578-5.391-4.781-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.031.547-.094.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12Z"/></svg>
         </button>
         <button class="icon-btn" id="menuBtn" title="القائمة" aria-label="القائمة" aria-expanded="false" aria-controls="menuModal">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
     </div>
@@ -405,8 +391,8 @@
         <h2>كل ما يحتاجه <em>شبكتك</em>،<br>في مكان واحد.</h2>
         <p class="hero-lead">روترات، كاميرات مراقبة، مقويات شبكة وإكسسوارات. اختر ما تريد، أضفه إلى السلة، وأرسل الطلب مباشرة عبر واتساب المتجر — بدون تسجيل وبدون دفع إلكتروني.</p>
         <div class="hero-cta">
-          <a class="btn-hero btn-hero-primary" href="#products">تسوّق الآن ←</a>
-          <button class="btn-hero btn-hero-ghost" id="openTrackBtn">📦 تتبّع طلبك</button>
+          <a class="btn-hero btn-hero-primary" href="#products">تسوّق الآن <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></a>
+          <button class="btn-hero btn-hero-ghost" id="openTrackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg> تتبّع طلبك</button>
         </div>
         <div class="hero-facts">
           <div><b id="factProducts">0</b><span>منتج في المتجر</span></div>
@@ -429,43 +415,12 @@
     <div id="closedBar" style="display:none;background:#7f1d1d;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;">
       المتجر مغلق مؤقتًا · لا تُستقبل طلبات جديدة الآن
     </div>
-    <div class="install-bar" id="installBar">
-      <div>
-        <p>ثبّت المتجر على هاتفك</p>
-        <small>يفتح بحال تطبيق، بلا متصفح وبلا بحث كل مرة.</small>
-      </div>
-      <button type="button" id="installBtn">تثبيت</button>
-      <button type="button" class="install-x" id="installClose" aria-label="إغلاق">×</button>
-    </div>
-
-    <section class="steps" aria-label="كيف تطلب">
-      <div class="step-card"><span class="step-num">1</span><div><b>اختر المنتجات</b><p>أضف ما تريد إلى السلة، وعدّل الكمية من السلة أو من بطاقة المنتج.</p></div></div>
-      <div class="step-card"><span class="step-num">2</span><div><b>أدخل معلوماتك</b><p>الاسم، الهاتف، المدينة والعنوان — حتى يعرف المتجر إلى أين يُرسل.</p></div></div>
-      <div class="step-card"><span class="step-num">3</span><div><b>أرسل عبر واتساب</b><p>تُسجَّل الطلبية في المتجر، وتُفتح رسالة واتساب فيها الطلب كاملًا.</p></div></div>
-    </section>
-
-    <div class="delivery-note">
-      <span class="info-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
-      <div><b>التوصيل بين 2 و3 أيام</b><span id="stepsDeliveryText">نوصّل إلى جميع المدن داخل المغرب. مدة التوصيل بين 2 و3 أيام، ولا يُحتسب يوم الأحد منها.</span></div>
-    </div>
-
-    <div class="trust-bar" aria-label="ضمان المتجر">
-      <a class="trust-item" href="returns.html"><span class="ic">🛡️</span> ضمان أسبوع واحد على عيب المصنع</a>
-      <a class="trust-item" href="returns.html"><span class="ic">↩️</span> إرجاع أو تبديل خلال أسبوع من الشراء</a>
-    </div>
-
     <section class="home-rows" id="homeRows" aria-label="مختارات من المتجر">
       <div class="home-row" id="bestRow" hidden>
         <div class="shop-head">
           <div><h2 id="bestTitle">الأكثر مبيعاً</h2><p class="shop-sub" id="bestSub">يُحسب من طلبات المتجر</p></div>
         </div>
         <div class="grid" id="bestGrid"></div>
-      </div>
-      <div class="home-row" id="newRow" hidden>
-        <div class="shop-head">
-          <div><h2>وصل جديد <span class="row-badge">جديد</span></h2><p class="shop-sub">آخر ما أُضيف إلى المتجر</p></div>
-        </div>
-        <div class="grid" id="newGrid"></div>
       </div>
     </section>
 
@@ -520,7 +475,7 @@
   <div class="modal-backdrop" id="cartModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>🛒 سلة الطلبات</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.2 10.2A2 2 0 0 0 9.2 16h8.6a2 2 0 0 0 2-1.6L21 8H6"/></svg> سلة الطلبات</h3>
         <button class="modal-close" onclick="closeModal('cartModal')">&times;</button>
       </div>
       <div id="shipBarWrap"></div>
@@ -550,15 +505,15 @@
       <div class="pm-sticky-footer">
         <div class="pm-qty-box" id="pmQtyBox">
           <div class="pm-qty-stepper">
-            <button type="button" class="step-btn step-minus" id="pmQtyMinus">−</button>
+            <button type="button" class="step-btn step-minus" id="pmQtyMinus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:15px;height:15px"><path d="M5 12h14"/></svg></button>
             <span class="step-qty" id="pmQtyVal">1</span>
-            <button type="button" class="step-btn step-plus" id="pmQtyPlus">+</button>
+            <button type="button" class="step-btn step-plus" id="pmQtyPlus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
           <div><span style="font-size:12px;color:var(--muted);">المجموع: </span><strong class="pm-qty-sub" id="pmSubtotal">0 DH</strong></div>
         </div>
         <button class="btn-submit" id="pmAddCartBtn" style="padding:10px;font-size:14px;">اطلب الآن</button>
         <div class="pm-secondary-actions">
-          <button type="button" class="share-product-btn" id="pmWishBtn" style="flex:0 0 auto;">♡ المفضلة</button>
+          <button type="button" class="share-product-btn" id="pmWishBtn" style="flex:0 0 auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;flex:0 0 auto"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/></svg> المفضلة</button>
           <button type="button" class="share-product-btn" id="pmShareBtn">مشاركة رابط المنتج</button>
         </div>
       </div>
@@ -603,11 +558,11 @@
       <div class="modal-header"><h3 id="sortTitle" style="font-size:16px;">ترتيب وتصفية</h3><button class="modal-close" onclick="closeModal('sortModal')">&times;</button></div>
       <p class="sheet-label">الترتيب</p>
       <div class="sheet-list" id="sortOptions">
-        <button type="button" class="sheet-opt" data-sort="featured">المقترح <span class="tick">✓</span></button>
-        <button type="button" class="sheet-opt" data-sort="price-asc">الثمن من الأرخص <span class="tick">✓</span></button>
-        <button type="button" class="sheet-opt" data-sort="price-desc">الثمن من الأغلى <span class="tick">✓</span></button>
-        <button type="button" class="sheet-opt" data-sort="newest">الأحدث <span class="tick">✓</span></button>
-        <button type="button" class="sheet-opt" data-sort="name">الاسم (أ–ي) <span class="tick">✓</span></button>
+        <button type="button" class="sheet-opt" data-sort="featured">المقترح <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><path d="M4.5 12.5l5 5 10-10"/></svg></span></button>
+        <button type="button" class="sheet-opt" data-sort="price-asc">الثمن من الأرخص <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><path d="M4.5 12.5l5 5 10-10"/></svg></span></button>
+        <button type="button" class="sheet-opt" data-sort="price-desc">الثمن من الأغلى <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><path d="M4.5 12.5l5 5 10-10"/></svg></span></button>
+        <button type="button" class="sheet-opt" data-sort="newest">الأحدث <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><path d="M4.5 12.5l5 5 10-10"/></svg></span></button>
+        <button type="button" class="sheet-opt" data-sort="name">الاسم (أ–ي) <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><path d="M4.5 12.5l5 5 10-10"/></svg></span></button>
       </div>
       <p class="sheet-label">مجال الثمن (DH)</p>
       <div class="price-range">
@@ -640,16 +595,13 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
       <div class="modal-header"><h3 id="menuTitle" style="font-size:16px;">القائمة</h3><button class="modal-close" onclick="closeModal('menuModal')">&times;</button></div>
       <div class="menu-list">
-        <a class="menu-item" href="#products"><span class="ic">🛍️</span> المنتجات</a>
-        <a class="menu-item" href="returns.html"><span class="ic">🛡️</span> الضمان والإرجاع</a>
-        <a class="menu-item" href="about.html"><span class="ic">🏪</span> من نحن</a>
-        <button type="button" class="menu-item" id="menuWishBtn"><span class="ic">❤️</span> المفضلة</button>
-        <button type="button" class="menu-item" id="menuTrackBtn"><span class="ic">📦</span> تتبّع طلبك</button>
-        <button type="button" class="menu-item" id="menuCartBtn"><span class="ic">🛒</span> سلة الطلبات</button>
-        <a class="menu-item" href="tel:0716138042"><span class="ic">📞</span> اتصل بالمتجر</a>
-        <button type="button" class="menu-item" id="menuWaBtn"><span class="ic">💬</span> واتساب المتجر</button>
-        <button type="button" class="menu-item" id="menuInstallBtn"><span class="ic">⬇️</span> تنزيل التطبيق</button>
-        <button type="button" class="menu-item" id="menuThemeBtn"><span class="ic">🌙</span> الوضع الليلي / النهاري</button>
+        <a class="menu-item" href="#products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>المنتجات</span></a>
+        <a class="menu-item" href="returns.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg><span>الضمان والإرجاع</span></a>
+        <a class="menu-item" href="about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v11H4z"/><path d="M4 9l2-5h12l2 5"/><path d="M9 20v-6h6v6"/></svg><span>من نحن</span></a>
+        <button type="button" class="menu-item" id="menuWishBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/></svg><span>المفضلة</span></button>
+        <button type="button" class="menu-item" id="menuTrackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v10l-8 4-8-4V7l8-4Z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg><span>تتبّع طلبك</span></button>
+        <button type="button" class="menu-item" id="menuCartBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.5 11h11L21 7H6"/></svg><span>سلة الطلبات</span></button>
+        <button type="button" class="menu-item" id="menuInstallBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg><span>تنزيل التطبيق</span></button>
       </div>
     </div>
   </div>
@@ -659,7 +611,7 @@
   <div class="modal-backdrop" id="waQuickModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>💬 طلب جديد عبر واتساب</h3>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12Z"/></svg> طلب جديد عبر واتساب</h3>
         <button class="modal-close" onclick="closeModal('waQuickModal')">&times;</button>
       </div>
       <div class="order-summary-list" id="waQuickSummary"></div>
@@ -685,11 +637,11 @@
 
   <div class="modal-backdrop" id="trackModal">
     <div class="modal">
-      <div class="modal-header"><h3>📦 تتبع طلبك</h3><button class="modal-close" onclick="closeModal('trackModal')">&times;</button></div>
+      <div class="modal-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg> تتبع طلبك</h3><button class="modal-close" onclick="closeModal('trackModal')">&times;</button></div>
       <div id="savedOrderChips" class="saved-chips"></div>
       <div class="form-group"><label>رقم الطلب *</label><input type="text" id="trackCode" placeholder="مثال: ABDO-2026-000001" style="direction:ltr;text-align:right;" /></div>
       <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="trackPhone" placeholder="مثال: 0612345678" style="direction:ltr;text-align:right;" /></div>
-      <button class="btn-submit" id="doTrackBtn">🔍 بحث عن الطلب</button>
+      <button class="btn-submit" id="doTrackBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> بحث عن الطلب</button>
       <div id="trackResultBox"></div>
     </div>
   </div>
@@ -759,12 +711,12 @@
 
     function renderStockBadgeHtml(p) {
       const s = getStockInfo(p);
-      if (s.out) return `<span class="stock-tag out">❌ غير متوفر حالياً</span>`;
+      if (s.out) return `<span class="stock-tag out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg> غير متوفر حالياً</span>`;
       if (s.tracked) {
-        const label = s.count <= 2 ? `⚠️ كمية محدودة — باقي ${escapeHtml(s.count)}` : `📦 باقي ${escapeHtml(s.count)} فالمخزون`;
+        const label = s.count <= 2 ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><path d="M12 4l8.5 15h-17L12 4Z"/><path d="M12 10v4"/><path d="M12 16.6h.01"/></svg> كمية محدودة — باقي ${escapeHtml(s.count)}` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg> باقي ${escapeHtml(s.count)} فالمخزون`;
         return `<span class="stock-tag ${s.count <= 3 ? 'low' : 'ok'}">${label}</span>`;
       }
-      return `<span class="stock-tag ok">✅ متوفر</span>`;
+      return `<span class="stock-tag ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> متوفر</span>`;
     }
 
     function sanitizeRichHtml(dirty) {
@@ -840,8 +792,6 @@
       set("deliveryText", info.delivery);
       set("aboutAddress", info.mapAddress);
       set("mapAddrText", info.mapAddress);
-      const steps = document.getElementById("stepsDeliveryText");
-      if (steps && info.delivery) steps.textContent = info.delivery;
     }
 
     /* ---------- the shop can be closed from the panel ---------- */
@@ -966,8 +916,8 @@
           </div>
           <div class="card-actions">
             ${s.out ? `<div class="out-btn">غير متوفر حالياً</div>` : `
-              <button class="wa-direct-btn" data-wa-single="1" title="اطلب هذا المنتج عبر واتساب" aria-label="اطلب هذا المنتج عبر واتساب"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.438-.531.078-1.219.109-1.969-.125-.469-.156-1.063-.344-1.813-.672-3.172-1.375-5.234-4.578-5.391-4.781-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.031.547-.094.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg></button>
-              <div class="stepper"><button class="step-btn step-minus" data-delta="-1" aria-label="إنقاص الكمية">−</button><span class="step-qty">${escapeHtml(qty)}</span><button class="step-btn step-plus" data-delta="1" ${maxR ? 'disabled' : ''} aria-label="زيادة الكمية">+</button></div>
+              <button class="wa-direct-btn" data-wa-single="1" title="اطلب هذا المنتج عبر واتساب" aria-label="اطلب هذا المنتج عبر واتساب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.6a8.6 8.6 0 0 1-12.8 7.5L3 20.5l1.4-5.1A8.6 8.6 0 1 1 21 11.6Z"/><path d="M8.6 8.9c.3-.5.6-.5.9-.5h.6c.2 0 .4 0 .6.5l.6 1.4c.1.2 0 .4-.1.6l-.5.5c-.1.2-.2.3 0 .6a6 6 0 0 0 2.6 2.2c.3.1.4.1.6-.1l.5-.6c.2-.2.3-.2.6-.1l1.4.7c.3.1.4.3.4.5 0 .5-.2 1.4-1 1.7-.6.3-1.4.3-2.2 0a9.5 9.5 0 0 1-4.6-4c-.3-.6-.5-1.3-.4-1.9 0-.4.2-.8.4-1Z"/></svg></button>
+              <div class="stepper"><button class="step-btn step-minus" data-delta="-1" aria-label="إنقاص الكمية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:15px;height:15px"><path d="M5 12h14"/></svg></button><span class="step-qty">${escapeHtml(qty)}</span><button class="step-btn step-plus" data-delta="1" ${maxR ? 'disabled' : ''} aria-label="زيادة الكمية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg></button></div>
             `}
           </div>
         </div>`;
@@ -990,13 +940,9 @@
       el.innerHTML = list.map(productCardHtml).join("");
     }
     async function renderHomeRows(){
-      const bestRow = document.getElementById("bestRow"), newRow = document.getElementById("newRow");
-      const bestGrid = document.getElementById("bestGrid"), newGrid = document.getElementById("newGrid");
-      if (!bestRow || !newRow || !bestGrid || !newGrid || !products.length) return;
-      const newest = products.slice()
-        .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
-        .slice(0, 6);
-      if (newest.length){ paintHomeGrid(newGrid, newest); newRow.hidden = false; }
+      const bestRow = document.getElementById("bestRow"), bestGrid = document.getElementById("bestGrid");
+      const homeRows = document.getElementById("homeRows");
+      if (!bestRow || !bestGrid || !products.length) return;
       const ids = await fetchBestSellerIds(12);
       let best = [];
       if (ids && ids.length){
@@ -1009,6 +955,7 @@
       if (!best.length){
         bestGrid.innerHTML = "";
         bestRow.hidden = true;
+        if (homeRows) homeRows.hidden = true;
         return;
       }
       const title = document.getElementById("bestTitle"), sub = document.getElementById("bestSub");
@@ -1016,8 +963,9 @@
       if (sub) sub.textContent = "المنتجات التي يطلبها الزبائن أكثر من غيرها";
       paintHomeGrid(bestGrid, best);
       bestRow.hidden = false;
+      if (homeRows) homeRows.hidden = false;
     }
-    ["bestGrid", "newGrid"].forEach(gid => {
+    ["bestGrid"].forEach(gid => {
       const el = document.getElementById(gid);
       if (!el) return;
       el.addEventListener("click", e => {
@@ -1050,7 +998,7 @@
       paintSortLabel();
       if (!filtered.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
-          <div style="font-size:26px;margin-bottom:8px;">🔎</div>
+          <div style="margin-bottom:8px;color:var(--muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:30px;height:30px;vertical-align:-3px;flex:0 0 auto"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></div>
           <strong style="display:block;font-size:14px;margin-bottom:4px;color:var(--text);">لا توجد منتجات بهذا الوصف.</strong>
           <p style="font-size:12.5px;margin-bottom:12px;">جرّب كلمة أخرى، أو أزل التصفية لعرض كل المنتجات.</p>
           <button type="button" class="cat-pill active" id="resetFilters" style="cursor:pointer;">عرض كل المنتجات</button>
@@ -1127,10 +1075,10 @@
               <div class="cart-item-sub">${escapeHtml(p.price)} ${escapeHtml(STORE_CONFIG.currency)} × ${escapeHtml(qty)} = <strong>${escapeHtml(sub)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>
             </div>
             <div class="cart-item-controls">
-              <button type="button" class="step-btn step-minus" data-cart-delta="-1" title="إنقاص الكمية">−</button>
+              <button type="button" class="step-btn step-minus" data-cart-delta="-1" title="إنقاص الكمية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:15px;height:15px"><path d="M5 12h14"/></svg></button>
               <span class="step-qty">${escapeHtml(qty)}</span>
-              <button type="button" class="step-btn step-plus" data-cart-delta="1" ${maxR ? 'disabled' : ''} title="زيادة الكمية">+</button>
-              <button type="button" class="cart-remove-btn" data-cart-remove="1" title="حذف المنتج">🗑</button>
+              <button type="button" class="step-btn step-plus" data-cart-delta="1" ${maxR ? 'disabled' : ''} title="زيادة الكمية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="cart-remove-btn" data-cart-remove="1" title="حذف المنتج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;flex:0 0 auto"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg></button>
             </div>
           </div>`;
       }).join("");
@@ -1305,7 +1253,7 @@
       if (wishBtn) {
         const setWishBtn = () => {
           const on = wish.includes(p.id);
-          wishBtn.textContent = on ? "♥ في المفضلة" : "♡ المفضلة";
+          wishBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;flex:0 0 auto"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/></svg>' + (on ? " في المفضلة" : " المفضلة");
           wishBtn.style.color = on ? "#e51c23" : "";
           wishBtn.style.borderColor = on ? "rgba(229,28,35,0.45)" : "";
         };
@@ -1426,24 +1374,24 @@
         if (error) throw error;
         const o = data && data[0];
         if (!o) {
-          box.innerHTML = `<div class="track-result" style="color:#ef4444;text-align:center;">❌ لم يتم العثور على طلبية بهاد الرقم والهاتف. تأكد من المعلومات.</div>`;
+          box.innerHTML = `<div class="track-result" style="color:#ef4444;text-align:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg> لم يتم العثور على طلبية بهاد الرقم والهاتف. تأكد من المعلومات.</div>`;
           return;
         }
         const items = Array.isArray(o.items) ? o.items : [];
         const dt = o.created_at ? new Date(o.created_at).toLocaleString("ar-MA", { dateStyle:"short", timeStyle:"short" }) : "";
         let stepsHtml = "";
         if (o.status === "ملغاة") {
-          stepsHtml = `<div class="t-cancel">❌ تم إلغاء هذا الطلب</div>`;
+          stepsHtml = `<div class="t-cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg> تم إلغاء هذا الطلب</div>`;
         } else {
           const s1 = o.status === "جديد" ? "active" : "done";
           const s2 = o.status === "جاري التوصيل" ? "active" : (o.status === "تم التوصيل" ? "done" : "");
           const s3 = o.status === "تم التوصيل" ? "active" : "";
-          stepsHtml = `<div class="track-steps"><div class="t-step ${s1}">📥 تم الاستلام</div><div class="t-step ${s2}">🚚 جاري التوصيل</div><div class="t-step ${s3}">✅ تم التوصيل</div></div>`;
+          stepsHtml = `<div class="track-steps"><div class="t-step ${s1}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;flex:0 0 auto"><path d="M4 13l2.5-8h11L20 13"/><path d="M4 13h4l1.5 2.5h5L16 13h4v6H4z"/></svg> تم الاستلام</div><div class="t-step ${s2}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;flex:0 0 auto"><path d="M3 7h9v9H3z"/><path d="M12 11h4l3 3v2h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg> جاري التوصيل</div><div class="t-step ${s3}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg> تم التوصيل</div></div>`;
         }
         box.innerHTML = `
           <div class="track-result">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="direction:ltr;color:var(--blue-electric);">${escapeHtml(o.order_code)}</strong><span style="font-size:11px;color:var(--muted);">${escapeHtml(dt)}</span></div>
-            <div style="font-size:13px;margin-top:4px;">👤 ${escapeHtml(o.customer_name)} ${o.customer_city ? `• ${escapeHtml(o.customer_city)}` : ""}</div>
+            <div style="font-size:13px;margin-top:4px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg> ${escapeHtml(o.customer_name)} ${o.customer_city ? `• ${escapeHtml(o.customer_city)}` : ""}</div>
             ${stepsHtml}
             <div class="order-summary-list" style="margin-bottom:0;">
               ${items.map(i => `<div class="order-summary-item"><span>${escapeHtml(i.name)} × ${escapeHtml(i.qty)}</span><strong>${escapeHtml(i.subtotal)} ${escapeHtml(STORE_CONFIG.currency)}</strong></div>`).join("")}
@@ -1453,7 +1401,7 @@
       } catch (err) {
         console.error(err);
         box.innerHTML = `<div class="track-result" style="color:#ef4444;text-align:center;">وقع مشكل أثناء البحث، حاول مرة أخرى.</div>`;
-      } finally { btn.disabled = false; btn.textContent = "🔍 بحث عن الطلب"; }
+      } finally { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;flex:0 0 auto"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> بحث عن الطلب'; }
     }
 
     function syncBodyScrollLock() {
@@ -1464,10 +1412,8 @@
     const themeBtn = document.getElementById("themeToggleBtn");
     themeBtn.addEventListener("click", () => {
       const dark = document.body.classList.toggle("dark-mode");
-      themeBtn.textContent = dark ? "☀️" : "🌙";
+      themeBtn.innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
       try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
-      const mt = document.getElementById("menuThemeBtn");
-      if (mt) mt.innerHTML = `<span class="ic">${dark ? "☀️" : "🌙"}</span> الوضع ${dark ? "النهاري" : "الليلي"}`;
     });
     const searchInputEl = document.getElementById("searchInput");
     const clearSearchBtnEl = document.getElementById("clearSearchBtn");
@@ -1609,7 +1555,7 @@
             <div class="wr-name">${escapeHtml(p.name)}</div>
             <div class="wr-price">${escapeHtml(p.price)} ${CURRENCY}</div>
           </div>
-          <button type="button" class="wr-del" data-wish-del="${escapeHtml(p.id)}" aria-label="إزالة من المفضلة">✕</button>
+          <button type="button" class="wr-del" data-wish-del="${escapeHtml(p.id)}" aria-label="إزالة من المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;flex:0 0 auto"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <button type="button" class="cat-pill active" style="cursor:pointer;padding:6px 11px;font-size:12px;" data-wish-open="${escapeHtml(p.id)}" ${s.out ? "disabled" : ""}>${s.out ? "غير متوفر" : "اطلب"}</button>
         </div>`;
       }).join("");
@@ -1682,7 +1628,7 @@
       const pct = Math.min(100, Math.round((total / FREE_SHIP) * 100));
       const done = left <= 0;
       return `<div class="ship-bar ${done ? "done" : ""}">
-        <p><span>${done ? "🎉 وصلت إلى التوصيل المجاني" : "أضف <b>" + left + " " + CURRENCY + "</b> للتوصيل المجاني"}</span><span>${pct}%</span></p>
+        <p><span>${done ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='width:15px;height:15px;vertical-align:-3px;flex:0 0 auto'><circle cx='12' cy='12' r='8.5'/><path d='M8.5 12.5l2.5 2.5 4.5-5'/></svg> وصلت إلى التوصيل المجاني" : "أضف <b>" + left + " " + CURRENCY + "</b> للتوصيل المجاني"}</span><span>${pct}%</span></p>
         <div class="ship-track"><div class="ship-fill" style="width:${pct}%"></div></div>
       </div>`;
     }
@@ -1714,7 +1660,7 @@
       if (!saved) { try { dark = window.matchMedia("(prefers-color-scheme: dark)").matches; } catch {} }
       document.body.classList.toggle("dark-mode", dark);
       const btn = document.getElementById("themeToggleBtn");
-      if (btn) btn.textContent = dark ? "☀️" : "🌙";
+      if (btn) btn.innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;flex:0 0 auto"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>';
     }
 
     function openMenu() {
@@ -1730,8 +1676,6 @@
     document.getElementById("menuWishBtn").addEventListener("click", () => { closeModal("menuModal"); openWishModal(); });
     document.getElementById("menuTrackBtn").addEventListener("click", () => { closeModal("menuModal"); openTrackModal(); });
     document.getElementById("menuCartBtn").addEventListener("click", () => { closeModal("menuModal"); openCartModal(); });
-    document.getElementById("menuWaBtn").addEventListener("click", () => { closeModal("menuModal"); openWhatsApp("السلام عليكم، أريد الاستفسار عن منتجاتكم وخدماتكم"); });
-    document.getElementById("menuThemeBtn").addEventListener("click", () => { document.getElementById("themeToggleBtn").click(); closeModal("menuModal"); });
     document.getElementById("menuModal").addEventListener("click", e => { if (e.target.id === "menuModal") document.getElementById("menuBtn").setAttribute("aria-expanded", "false"); });
 
     document.getElementById("productsGrid").addEventListener("click", e => {
@@ -1753,10 +1697,6 @@
     window.addEventListener("beforeinstallprompt", ev => {
       ev.preventDefault();
       deferredInstall = ev;
-      const bar = document.getElementById("installBar");
-      let dismissed = false;
-      try { dismissed = localStorage.getItem("abdo_install_dismissed") === "1"; } catch {}
-      if (bar && !dismissed) bar.classList.add("show");
     });
     function installHint() {
       const html = isIos()
@@ -1774,7 +1714,6 @@
           deferredInstall.prompt();
           const res = await deferredInstall.userChoice.catch(() => ({ outcome: "dismissed" }));
           deferredInstall = null;
-          document.getElementById("installBar")?.classList.remove("show");
           if (res && res.outcome === "accepted") toast("جارٍ تثبيت التطبيق…", "ok");
           return;
         } catch { deferredInstall = null; }
@@ -1782,13 +1721,7 @@
       installHint();
     }
     function setupInstall() {
-      const bar = document.getElementById("installBar");
-      document.getElementById("installBtn")?.addEventListener("click", installApp);
       document.getElementById("menuInstallBtn")?.addEventListener("click", () => { closeModal("menuModal"); installApp(); });
-      document.getElementById("installClose")?.addEventListener("click", () => {
-        bar?.classList.remove("show");
-        try { localStorage.setItem("abdo_install_dismissed", "1"); } catch {}
-      });
     }
     /* the service worker is what makes the store installable on a phone */
     if ("serviceWorker" in navigator && location.protocol === "https:") {

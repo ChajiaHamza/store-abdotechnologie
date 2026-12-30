@@ -57,34 +57,21 @@
   </header>
   <main class="container">
     <h1 class="page-title">الضمان والإرجاع</h1>
-    <p class="lead">ضمان أسبوع واحد على عيب المصنع. والإرجاع أو التبديل في حالة عيب المصنع خلال أسبوع من الشراء. وبعد ما يأخذ الزبون المنتج، لا إرجاع إذا غيّر رأيه.</p>
 
     <section class="card">
-      <h2><span class="ic">🛡️</span> الضمان</h2>
-      <div class="rows">
-        <div class="row"><span class="k">مدة الضمان</span><span class="v"><b style="color:var(--text);font-size:13px;">ضمان أسبوع واحد على عيب المصنع.</b></span></div>
-        <div class="row"><span class="k">ما يغطيه الضمان</span><span class="v">عيب المصنع.</span></div>
-      </div>
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;color:var(--blue-royal);"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg> الضمان والإرجاع</h2>
+      <p id="warrantyText" style="font-size:14px;line-height:2.05;color:var(--text);">نضمن لك المنتجات التي نبيعها. وإذا وصلك منتج فيه عيب، أو لم يكن هو ما طلبته، راسلنا على واتساب المتجر ونحن نتولّى الأمر معك حتى يُحلّ.</p>
     </section>
 
     <section class="card">
-      <h2><span class="ic">↩️</span> الإرجاع والتبديل</h2>
-      <div class="rows">
-        <div class="row"><span class="k">متى يُقبل الإرجاع أو التبديل</span><span class="v">في حالة عيب المصنع خلال أسبوع من الشراء.</span></div>
-        <div class="row"><span class="k">المدة</span><span class="v"><b style="color:var(--text);font-size:13px;">أسبوع واحد من الشراء.</b></span></div>
-        <div class="row"><span class="k">بعد ما يأخذ الزبون المنتج</span><span class="v">لا إرجاع إذا غيّر رأيه.</span></div>
-        <div class="row"><span class="k">تنبيه</span><span class="v">الضمان والإرجاع كلاهما أسبوع واحد.</span></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2><span class="ic">📞</span> التواصل مع المحل</h2>
-      <p style="font-size:12.8px;color:var(--muted);line-height:1.85;margin-bottom:4px;">لأي سؤال عن الضمان أو الإرجاع، تواصل معنا عبر واتساب أو الهاتف.</p>
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;color:var(--blue-royal);"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12Z"/></svg> تواصل معنا</h2>
+      <p style="font-size:12.8px;color:var(--muted);line-height:1.85;margin-bottom:4px;">راسلنا على واتساب المتجر أو اتصل بنا، واذكر رقم الطلبية إن كان عندك.</p>
       <div class="contact-row">
         <a class="btn btn-wa" href="https://wa.me/212716138042" target="_blank" rel="noopener noreferrer">واتساب المتجر</a>
         <a class="btn btn-tel" href="tel:0716138042">اتصل بالمتجر</a>
       </div>
     </section>
+
   </main>
   <div class="foot">
     <div class="foot-links">
@@ -95,6 +82,19 @@
     </div>
     <p class="copyright">© <span id="yr">2026</span> Abdo Technologie — جميع الحقوق محفوظة</p>
   </div>
-  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById("yr").textContent = new Date().getFullYear();
+    (async function(){
+      try {
+        const url = "https://dwtiwjzzotcvztzawzhm.supabase.co/rest/v1/store_settings?select=warranty_text&id=eq.1";
+        const key = "sb_publishable_qe5EtEKODt-jVwCEoN4R0A_Lzn95306";
+        const r = await fetch(url, { headers: { apikey: key, Authorization: "Bearer " + key }, cache: "no-store" });
+        const rows = await r.json();
+        const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        const el = document.getElementById("warrantyText");
+        if (row && row.warranty_text && String(row.warranty_text).trim() && el) el.textContent = String(row.warranty_text).trim();
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
